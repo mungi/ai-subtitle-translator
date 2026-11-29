@@ -53,6 +53,10 @@ See the introduction website's [LLM selection guide](https://mungi.github.io/ai-
   - If you have a DeepL API key, you can use DeepL for fast translation (Free or Pro plan).
 
 # Major Changes
+  [ v0.2.5 (2026-11-29) ]
+  - Prefer YouTube-provided subtitles: auto-generated subtitles in the target language are now used too, whatever the original subtitles are (uploaded > auto-generated > YouTube auto-translation).
+  - YouTube players embedded in other sites: the AST button sits right of the settings (gear) button, the popup's on/off switch applies, and subtitles can be dragged.
+
   [ v0.2.4 (2026-11-24) ]
   - Added summary styles (Brief, Detailed, Custom); large-context models summarize long videos in one request.
   - Vimeo players embedded in other sites now work without adding the site.
@@ -72,13 +76,6 @@ See the introduction website's [LLM selection guide](https://mungi.github.io/ai-
   - Added a generic video player (technical preview): add a site from the toolbar popup to translate subtitles of standard HTML5 videos.
   - Custom LLM now allows HTTP on private network addresses (RFC 1918) and .local names, and adds reasoning, JSON response, and extra header settings.
   - Added subtitle font size controls, cleaned up the popup and Settings, and made YouTube caption capture more stable.
-
-  [ v0.2.1 (2026-11-07) ]
-  - Added downloads for AI-translated subtitles and summaries.
-  - Improved subtitle styles and the subtitle box.
-  - Richer player menu: model names and a word highlight on/off switch (YouTube).
-  - Shows when YouTube auto-translation is in use (default).
-  - Temporary translation now always uses Google Translate.
 
   ※ For the change history of earlier versions, see GitHub Releases: https://github.com/mungi/ai-subtitle-translator/releases
 
