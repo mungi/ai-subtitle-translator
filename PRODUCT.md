@@ -56,7 +56,7 @@ Supporting facts the owner asked the intro site to highlight (2026-11-06): no mo
 
 - Measured translation cost from real AST runs (English to Korean, 2026): GPT-6 Luna about $0.20 and Claude Haiku 5.5 about $0.35 per 10,000 subtitle sentences; other models on the intro site are estimated from the same token usage at list prices dated 2026-11-06. Prices must be re-dated when updated.
 - Translation quality comparison: `docs/translation-comparison*.md`.
-- Store listing copy: `docs/chrome-web-store-*.md`. Promo images: `docs/marquee-promo-tile.png`, `docs/small-promo-tile.png`. Site hero image: `site/assets/subtitle-video-hero.png`.
+- Store listing copy: `docs/chrome-web-store-*.txt` (plain text to paste into the store). Promo images: `docs/marquee-promo-tile.png`, `docs/small-promo-tile.png`. Store screenshots (1280x800): `docs/{ko,en,ja}-screen-1280-*.png`. Site hero image: `site/assets/subtitle-video-hero.png`.
 - There are no user testimonials, ratings, install counts, press, or customer logos on hand. Do not fabricate them.
 
 ## Product Principles

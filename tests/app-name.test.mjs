@@ -17,9 +17,9 @@ const popupJs = readFileSync(new URL("../extension/popup/popup.js", import.meta.
 const popupHtml = readFileSync(new URL("../extension/popup/popup.html", import.meta.url), "utf8");
 const popupCss = readFileSync(new URL("../extension/popup/popup.css", import.meta.url), "utf8");
 const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
-const chromeStoreKo = readFileSync(new URL("../docs/chrome-web-store-ko.md", import.meta.url), "utf8");
-const chromeStoreEn = readFileSync(new URL("../docs/chrome-web-store-en.md", import.meta.url), "utf8");
-const chromeStoreJa = readFileSync(new URL("../docs/chrome-web-store-ja.md", import.meta.url), "utf8");
+const chromeStoreKo = readFileSync(new URL("../docs/chrome-web-store-ko.txt", import.meta.url), "utf8");
+const chromeStoreEn = readFileSync(new URL("../docs/chrome-web-store-en.txt", import.meta.url), "utf8");
+const chromeStoreJa = readFileSync(new URL("../docs/chrome-web-store-ja.txt", import.meta.url), "utf8");
 
 test("extension app name uses AST - AI Subtitle Translator", () => {
   assert.equal(manifest.default_locale, "en");
@@ -55,9 +55,11 @@ test("extension app name uses AST - AI Subtitle Translator", () => {
   assert.match(popupCss, /\.summary-card\s*\{/);
   assert.match(popupCss, /\.brand-mark\s*\{/);
   assert.match(readme, new RegExp(`^# ${APP_NAME}\\n`));
-  assert.match(chromeStoreKo, new RegExp(`^# ${APP_NAME}\\n`));
-  assert.match(chromeStoreEn, new RegExp(`^# ${APP_NAME}\\n`));
-  assert.match(chromeStoreJa, new RegExp(`^# ${APP_NAME}\\n`));
+  // The store listing is plain text (the store does not render Markdown), so the name is the first line.
+  for (const listing of [chromeStoreKo, chromeStoreEn, chromeStoreJa]) {
+    assert.match(listing, new RegExp(`^${APP_NAME}\\n`));
+    assert.doesNotMatch(listing, /^#|`|\]\(http/m, "no Markdown headings, code spans or links");
+  }
 });
 
 test("store listing copy describes multi-provider support without keyword lists", () => {
