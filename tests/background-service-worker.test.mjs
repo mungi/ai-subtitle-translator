@@ -318,6 +318,50 @@ test("a player embedded in a frame too small to be a real player is skipped, and
   assert.deepEqual((await queryAstTabs()).map((tab) => tab.id), [6]);
 });
 
+test("a YouTube player embedded in another site's page lets the popup's subtitle switch reach that tab", async () => {
+  const session = {};
+  const sent = [];
+  let stored = {};
+  globalThis.chrome = {
+    runtime: { id: "test-extension", onMessage: { addListener() {} } },
+    storage: {
+      local: { get: async () => ({}), set: async (patch) => Object.assign(stored, patch), setAccessLevel: async () => {} },
+      session: { get: async (key) => ({ [key]: session[key] }), set: async (patch) => Object.assign(session, patch) }
+    },
+    tabs: {
+      query: async ({ url }) => {
+        const all = [
+          { id: 7, url: "https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine" },
+          { id: 8, url: "https://example.com/other" },
+          { id: 9, url: "https://www.youtube.com/watch?v=abc123def45" }
+        ];
+        return url.some((pattern) => pattern.includes("youtube")) ? all.filter((tab) => tab.id === 9) : all;
+      },
+      sendMessage: async (tabId, message) => { sent.push([tabId, message.type, message.enabled]); },
+      onRemoved: { addListener() {} }
+    }
+  };
+  const { dispatchBackgroundMessage, queryAstTabs, forgetYoutubeEmbedTab } = await import("../extension/background/service-worker.js");
+  const ask = (message, sender = {}) => new Promise((resolve) => {
+    if (dispatchBackgroundMessage(message, sender, resolve) !== true) setTimeout(resolve, 0);
+  });
+  assert.deepEqual((await queryAstTabs()).map((tab) => tab.id), [9]);
+
+  // The top frame of a YouTube page is not an embed; neither is a frame inside youtube.com.
+  await ask({ type: "platform.youtube.embedStarted" }, { frameId: 0, tab: { id: 8, url: "https://example.com/other" } });
+  await ask({ type: "platform.youtube.embedStarted" }, { frameId: 3, tab: { id: 9, url: "https://www.youtube.com/watch?v=abc123def45" } });
+  await ask({ type: "platform.youtube.embedStarted" }, { frameId: 5, tab: { id: 7, url: "https://ai.engineer/talks/O_zcc6Xl12g-all-code-is-slop-except-mine" } });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(session.youtubeEmbedTabs, { 7: "ai.engineer" }, "kept for a restarted worker");
+  assert.deepEqual((await queryAstTabs()).map((tab) => tab.id).sort(), [7, 9]);
+
+  await ask({ type: "settings.setSubtitleEnabled", enabled: false });
+  assert.deepEqual(sent.filter(([, type]) => type === "subtitles.setEnabled").sort(), [[7, "subtitles.setEnabled", false], [9, "subtitles.setEnabled", false]]);
+
+  await forgetYoutubeEmbedTab(7);
+  assert.deepEqual((await queryAstTabs()).map((tab) => tab.id), [9]);
+});
+
 test("a summary uses the style picked in the player menu and remembers it", async () => {
   let llmSettings = {
     activeProvider: "local",

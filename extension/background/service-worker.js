@@ -203,56 +203,72 @@ export function getVimeoFrameContext(sender, { width, height } = {}) {
   return isGenericTabAllowed(tabUrl) ? { platform: "vimeo", embedded: true } : { platform: null };
 }
 
-// Tabs whose page embeds a Vimeo player AST runs in (a conference page), with the page's host.
-// They get settings changes like supported sites do, and the popup offers the Vimeo switch there.
+// Tabs whose page embeds a player AST runs in (a Vimeo player on a conference page, a YouTube
+// player on a talk page), with the page's host. They get settings changes and the subtitle switch
+// like supported sites do, and the popup offers the Vimeo switch on a Vimeo embed page.
 // Kept in session storage so a restarted worker still knows them.
-const VIMEO_EMBED_TABS_KEY = "vimeoEmbedTabs";
-let vimeoEmbedTabs = null;
-
-async function loadVimeoEmbedTabs() {
-  if (vimeoEmbedTabs) return vimeoEmbedTabs;
-  let stored = {};
-  try {
-    stored = (await chrome.storage?.session?.get?.(VIMEO_EMBED_TABS_KEY))?.[VIMEO_EMBED_TABS_KEY] || {};
-  } catch {
-    stored = {};
-  }
-  vimeoEmbedTabs ||= new Map(Object.entries(stored)
-    .map(([tabId, host]) => [Number(tabId), String(host || "")])
-    .filter(([tabId, host]) => Number.isInteger(tabId) && host));
-  return vimeoEmbedTabs;
+function createEmbedTabRegistry(storageKey) {
+  let tabs = null;
+  const load = async () => {
+    if (tabs) return tabs;
+    let stored = {};
+    try {
+      stored = (await chrome.storage?.session?.get?.(storageKey))?.[storageKey] || {};
+    } catch {
+      stored = {};
+    }
+    tabs ||= new Map(Object.entries(stored)
+      .map(([tabId, host]) => [Number(tabId), String(host || "")])
+      .filter(([tabId, host]) => Number.isInteger(tabId) && host));
+    return tabs;
+  };
+  const save = async (current) => {
+    try {
+      await chrome.storage?.session?.set?.({ [storageKey]: Object.fromEntries(current) });
+    } catch {
+      // Kept in memory only; a restarted worker relearns the tab when its player starts.
+    }
+  };
+  return {
+    load,
+    async remember(tabId, tabUrl) {
+      const host = getHostname(tabUrl);
+      if (!Number.isInteger(tabId) || tabId < 0 || !host) return;
+      const current = await load();
+      if (current.get(tabId) === host) return;
+      current.set(tabId, host);
+      await save(current);
+    },
+    async forget(tabId) {
+      const current = await load();
+      if (current.delete(tabId)) await save(current);
+    },
+    // Whether the page now open in the tab is one where an embedded player started.
+    async has(tabId, tabUrl) {
+      const host = getHostname(tabUrl);
+      return Boolean(host) && (await load()).get(tabId) === host;
+    }
+  };
 }
 
-async function saveVimeoEmbedTabs(tabs) {
-  try {
-    await chrome.storage?.session?.set?.({ [VIMEO_EMBED_TABS_KEY]: Object.fromEntries(tabs) });
-  } catch {
-    // Kept in memory only; a restarted worker relearns the tab when its player starts.
-  }
-}
+const vimeoEmbedRegistry = createEmbedTabRegistry("vimeoEmbedTabs");
+const youtubeEmbedRegistry = createEmbedTabRegistry("youtubeEmbedTabs");
 
-export async function rememberVimeoEmbedTab(tabId, tabUrl) {
-  const host = getHostname(tabUrl);
-  if (!Number.isInteger(tabId) || tabId < 0 || !host) return;
-  const tabs = await loadVimeoEmbedTabs();
-  if (tabs.get(tabId) === host) return;
-  tabs.set(tabId, host);
-  await saveVimeoEmbedTabs(tabs);
-}
+export const rememberVimeoEmbedTab = (tabId, tabUrl) => vimeoEmbedRegistry.remember(tabId, tabUrl);
+export const forgetVimeoEmbedTab = (tabId) => vimeoEmbedRegistry.forget(tabId);
+export const hasVimeoEmbed = (tabId, tabUrl) => vimeoEmbedRegistry.has(tabId, tabUrl);
 
-export async function forgetVimeoEmbedTab(tabId) {
-  const tabs = await loadVimeoEmbedTabs();
-  if (tabs.delete(tabId)) await saveVimeoEmbedTabs(tabs);
+// A YouTube player frame inside another site's page (youtube.com/embed on a talk page).
+export function rememberYoutubeEmbedFrame(sender) {
+  const tabUrl = String(sender?.tab?.url || "");
+  if (!sender?.frameId || getHostname(tabUrl) === "www.youtube.com") return Promise.resolve();
+  return youtubeEmbedRegistry.remember(sender.tab?.id, tabUrl);
 }
-
-// Whether the page now open in the tab is one where an embedded Vimeo player started.
-export async function hasVimeoEmbed(tabId, tabUrl) {
-  const host = getHostname(tabUrl);
-  return Boolean(host) && (await loadVimeoEmbedTabs()).get(tabId) === host;
-}
+export const forgetYoutubeEmbedTab = (tabId) => youtubeEmbedRegistry.forget(tabId);
 
 chrome.tabs?.onRemoved?.addListener((tabId) => {
-  void forgetVimeoEmbedTab(tabId);
+  void vimeoEmbedRegistry.forget(tabId);
+  void youtubeEmbedRegistry.forget(tabId);
 });
 
 function isGenericTabAllowed(tabUrl) {
@@ -344,11 +360,12 @@ export async function queryAstTabs() {
   const generic = genericState.enabled && listedPatterns.length > 0
     ? (await chrome.tabs.query({ url: listedPatterns }).catch(() => [])).filter((tab) => isGenericTabAllowed(tab.url))
     : [];
-  // Pages with an embedded Vimeo player (any site) get changes too, such as Vimeo being turned off.
-  const embedTabs = await loadVimeoEmbedTabs();
-  const embedded = embedTabs.size > 0
+  // Pages with an embedded Vimeo or YouTube player (any site) get changes too, such as Vimeo being
+  // turned off or the popup's subtitle switch.
+  const embedTabs = [await vimeoEmbedRegistry.load(), await youtubeEmbedRegistry.load()];
+  const embedded = embedTabs.some((tabs) => tabs.size > 0)
     ? (await chrome.tabs.query({ url: ["http://*/*", "https://*/*"] }).catch(() => []))
-      .filter((tab) => embedTabs.get(tab.id) === getHostname(tab.url))
+      .filter((tab) => embedTabs.some((tabs) => tabs.get(tab.id) === getHostname(tab.url)))
     : [];
   const byId = new Map([...supported, ...generic, ...embedded].map((tab) => [tab.id, tab]));
   return [...byId.values()];
@@ -1174,6 +1191,12 @@ export function dispatchBackgroundMessage(message, sender, sendResponse) {
     const context = getVimeoFrameContext(sender, message);
     if (context.embedded) void rememberVimeoEmbedTab(sender.tab?.id, sender.tab?.url);
     sendResponse({ ok: true, ...context });
+    return false;
+  }
+
+  if (message?.type === "platform.youtube.embedStarted") {
+    void rememberYoutubeEmbedFrame(sender);
+    sendResponse({ ok: true });
     return false;
   }
 

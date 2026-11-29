@@ -6060,3 +6060,104 @@ test("retranslating shows a quick translation of the playing part while the LLM 
   assert.equal(vm.runInNewContext("subtitleState.translationPhase", harness.context), "temporary");
   assert.match(harness.moviePlayer.querySelector("#ast-subtitle-overlay").textContent, /빠른 /);
 });
+
+// youtube.com/embed with YouTube's newer controls: volume, captions and the settings gear sit at the
+// top right inside #player-controls, a layer drawn over #movie_player.
+function mountYoutubeEmbedTopControls(harness) {
+  const document = harness.context.document;
+  Object.assign(harness.context.location, {
+    href: "https://www.youtube.com/embed/O_zcc6Xl12g?enablejsapi=1",
+    pathname: "/embed/O_zcc6Xl12g",
+    search: "?enablejsapi=1"
+  });
+  const layer = new FakeElement("div");
+  layer.id = "player-controls";
+  const controlOverlay = new FakeElement("div");
+  controlOverlay.id = "player-control-overlay";
+  const topRight = new FakeElement("div");
+  topRight.className = "player-controls-top-right";
+  topRight.classList.add("player-controls-top-right");
+  const [volume, captions, settingsWrapper] = ["volume-controls", "yt-closed-captions-toggle-button", "div"].map((tag) => new FakeElement(tag));
+  const settings = new FakeElement("button");
+  settings.className = "icon-button player-settings-icon";
+  settingsWrapper.append(settings);
+  topRight.append(volume, captions, settingsWrapper);
+  topRight.insertBefore = (node, reference) => {
+    node.remove?.();
+    node.parentElement = topRight;
+    topRight.children.splice(topRight.children.indexOf(reference), 0, node);
+  };
+  controlOverlay.append(topRight);
+  layer.append(controlOverlay);
+  document.body.append(layer);
+  const documentQuery = document.querySelector;
+  document.querySelector = (selector) => {
+    if (selector === "#movie_player .ytp-right-controls") return null;
+    if (selector === "#player-controls .player-controls-top-right .player-settings-icon") return settings;
+    if (selector === "#player-controls #player-control-overlay") return controlOverlay;
+    return documentQuery(selector);
+  };
+  return { layer, topRight, volume, captions, settingsWrapper };
+}
+
+test("in an embedded player with the newer controls the button sits right after the settings gear", async () => {
+  const harness = createYoutubeHarness();
+  vm.runInNewContext(readFileSync("extension/content/content-script.js", "utf8"), harness.context);
+  await flushPromises();
+  await flushPromises();
+  const embed = mountYoutubeEmbedTopControls(harness);
+
+  assert.equal(vm.runInNewContext("ensureButton('youtube')", harness.context), true);
+  const button = harness.context.document.getElementById("ast-toolbar-button");
+  assert.deepEqual(embed.topRight.children, [embed.volume, embed.captions, embed.settingsWrapper, button]);
+  // Calling again (a page change) leaves it where it is.
+  assert.equal(vm.runInNewContext("ensureButton('youtube')", harness.context), true);
+  assert.equal(embed.topRight.children.filter((child) => child === button).length, 1);
+});
+
+test("in an embedded player with the newer controls the subtitles and menu sit in the controls layer, so they can be dragged and clicked", async () => {
+  const harness = createYoutubeHarness();
+  vm.runInNewContext(readFileSync("extension/content/content-script.js", "utf8"), harness.context);
+  await flushPromises();
+  await flushPromises();
+  // The overlay first made in #movie_player moves to the controls layer instead of being doubled.
+  const overlay = vm.runInNewContext("ensureOverlay(null, 'youtube')", harness.context);
+  assert.equal(overlay.parentElement, harness.moviePlayer);
+  const embed = mountYoutubeEmbedTopControls(harness);
+  assert.equal(vm.runInNewContext("ensureOverlay(null, 'youtube')", harness.context), overlay);
+  assert.equal(overlay.parentElement, embed.layer);
+  assert.equal(harness.moviePlayer.querySelector("#ast-subtitle-overlay"), null);
+
+  harness.context.window ||= { addEventListener() {} };
+  const menu = vm.runInNewContext("ensureProviderMenu('youtube')", harness.context);
+  assert.equal(menu.parentElement, embed.layer);
+  assert.match(contentCss, /#player-controls > \.ast-provider-menu-youtube \{\s*top: 52px;\s*bottom: auto;/);
+});
+
+test("on a watch page the subtitles and menu stay in #movie_player even if a #player-controls layer exists", async () => {
+  const harness = createYoutubeHarness();
+  vm.runInNewContext(readFileSync("extension/content/content-script.js", "utf8"), harness.context);
+  await flushPromises();
+  await flushPromises();
+  const embed = mountYoutubeEmbedTopControls(harness);
+  Object.assign(harness.context.location, { href: "https://www.youtube.com/watch?v=abc123def45", pathname: "/watch", search: "?v=abc123def45" });
+  assert.equal(vm.runInNewContext("findOverlayHost('youtube', null)", harness.context), harness.moviePlayer);
+  harness.context.window ||= { addEventListener() {} };
+  assert.equal(vm.runInNewContext("ensureProviderMenu('youtube')", harness.context).parentElement, harness.moviePlayer);
+  assert.notEqual(vm.runInNewContext("findOverlayHost('youtube', null)", harness.context), embed.layer);
+});
+
+test("a YouTube player in another site's frame tells the worker, so the popup switch reaches it", async () => {
+  const harness = createYoutubeHarness();
+  harness.context.top = {};
+  vm.runInNewContext(readFileSync("extension/content/content-script.js", "utf8"), harness.context);
+  await flushPromises();
+  await flushPromises();
+  assert.ok(harness.sentMessages.some((message) => message.type === "platform.youtube.embedStarted"));
+
+  const topLevel = createYoutubeHarness();
+  vm.runInNewContext(readFileSync("extension/content/content-script.js", "utf8"), topLevel.context);
+  await flushPromises();
+  await flushPromises();
+  assert.equal(topLevel.sentMessages.some((message) => message.type === "platform.youtube.embedStarted"), false);
+});

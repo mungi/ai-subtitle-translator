@@ -668,6 +668,12 @@
   font-family: "YouTube Noto", Roboto, Arial, Helvetica, sans-serif;
 }
 
+/* The embed's newer controls have the AST button at the top right, so the menu opens below it. */
+#player-controls > .ast-provider-menu-youtube {
+  top: 52px;
+  bottom: auto;
+}
+
 .ast-provider-menu-youtube .ast-provider-menu-item {
   min-height: 34px;
   padding: 0 12px;

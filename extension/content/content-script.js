@@ -1,4 +1,5 @@
 const BUTTON_ID = "ast-toolbar-button";
+const YOUTUBE_EMBED_SETTINGS_SELECTOR = "#player-controls .player-controls-top-right .player-settings-icon";
 const TED_CONTROL_ID = "ast-ted-control";
 const FLOATING_TOOLBAR_ID = "ast-floating-toolbar";
 const PROVIDER_MENU_ID = "ast-provider-menu";
@@ -299,7 +300,7 @@ function findToolbarTarget(platform, { allowFloatingToolbar = true } = {}) {
   if (platform === "youtube") {
     return isYoutubeShortsPage()
       ? findYoutubeShortsControls()
-      : document.querySelector("#movie_player .ytp-right-controls");
+      : document.querySelector("#movie_player .ytp-right-controls") || findYoutubeEmbedTopControls();
   }
 
   if (platform === "ted") {
@@ -324,6 +325,13 @@ function findYoutubeShortsControls() {
   return document.querySelector("#shorts-player")?.closest("#player-container")?.querySelector(selector)
     || document.querySelector(`[is-active] ${selector}`)
     || null;
+}
+
+// The embedded player (youtube.com/embed) may draw YouTube's newer controls instead of the
+// .ytp-right-controls bar: volume, captions and the settings gear sit at the top right, outside
+// #movie_player. The AST button goes right after the gear there.
+function findYoutubeEmbedTopControls() {
+  return document.querySelector(YOUTUBE_EMBED_SETTINGS_SELECTOR)?.closest(".player-controls-top-right") || null;
 }
 
 function findVimeoPlayerControls() {
@@ -388,7 +396,9 @@ function getProviderMenuHost(platform) {
   }
   if (platform === "youtube") {
     // A Short's player is narrow and clips what overflows it, so its menu is placed on the page.
-    return isYoutubeShortsPage() ? document.fullscreenElement || document.body : document.querySelector("#movie_player");
+    if (isYoutubeShortsPage()) return document.fullscreenElement || document.body;
+    // Above the embed's newer controls layer, like the subtitles, so the menu can be clicked.
+    return findYoutubeEmbedControlsLayer() || document.querySelector("#movie_player");
   }
   if (platform === "ted") {
     return document.querySelector("#video-player-container")
@@ -1203,8 +1213,9 @@ function fitProviderMenuHeight(menu = document.getElementById(PROVIDER_MENU_ID))
   if (!rect.height || !viewportHeight) return;
   const clipTop = getProviderMenuClipTop(menu);
   const clipBottom = viewportHeight - PROVIDER_MENU_EDGE_MARGIN_PX;
-  // A menu placed above its button grows upward; one placed below (Shorts, generic) grows downward.
-  const growsDown = menu.dataset.floating === "true";
+  // A menu placed above its button grows upward; one placed below (Shorts, generic, the embed's
+  // top-right button) grows downward.
+  const growsDown = menu.dataset.floating === "true" || menu.parentElement?.id === "player-controls";
   const room = growsDown ? clipBottom - Math.max(rect.top, clipTop) : rect.bottom - clipTop;
   if (rect.height <= room || room <= 0) return;
   menu.style.maxHeight = `${Math.floor(room)}px`;
@@ -1629,7 +1640,8 @@ function findOverlayHost(platform, video) {
   }
 
   if (platform === "youtube") {
-    return document.querySelector(getYoutubePlayerSelector()) || video?.parentElement || null;
+    return findYoutubeEmbedControlsLayer()
+      || document.querySelector(getYoutubePlayerSelector()) || video?.parentElement || null;
   }
 
   if (platform === "ted") {
@@ -1681,6 +1693,14 @@ function getYoutubeVideoId() {
 
   const pathMatch = location.pathname.match(/^\/(?:embed|shorts)\/([a-zA-Z0-9_-]{11})(?:[/?#]|$)/);
   return pathMatch?.[1] || null;
+}
+
+// With YouTube's newer controls the embedded player lays #player-controls over the whole frame,
+// above #movie_player (which is its own stacking context). Subtitles kept inside #movie_player
+// show through it but cannot be dragged, so on that layout they live in the controls layer.
+function findYoutubeEmbedControlsLayer() {
+  if (!location.pathname.startsWith("/embed/")) return null;
+  return document.querySelector("#player-controls #player-control-overlay")?.closest("#player-controls") || null;
 }
 
 function isYoutubeShortsPage() {
@@ -3517,6 +3537,12 @@ function ensureOverlay(video, platform = subtitleState.currentPlatform || detect
   makePositionedHost(parent, platform);
 
   let overlay = parent.querySelector(`#${OVERLAY_ID}`);
+  // The host can change while the page is open (the embed switching to YouTube's newer controls).
+  const movedOverlay = overlay ? null : document.getElementById(OVERLAY_ID);
+  if (movedOverlay) {
+    overlay = movedOverlay;
+    parent.append(overlay);
+  }
   if (!overlay) {
     overlay = document.createElement("div");
     overlay.id = OVERLAY_ID;
@@ -3534,7 +3560,8 @@ function ensureOverlay(video, platform = subtitleState.currentPlatform || detect
       wasAd = isAd;
       renderCurrentOverlayCue(subtitleState.currentVideo || video);
     });
-    observer.observe(parent, { attributes: true, attributeFilter: ["class"] });
+    // The ad classes are on the player, also when the overlay sits in the embed's controls layer.
+    observer.observe(document.querySelector(getYoutubePlayerSelector()) || parent, { attributes: true, attributeFilter: ["class"] });
     parent.astSubtitleAdObserver = observer;
   }
   return overlay;
@@ -4254,6 +4281,12 @@ function getDirectToolbarChild(target, descendant) {
 }
 
 function mountToolbarButton(target, button, platform) {
+  if (platform === "youtube" && target.classList?.contains("player-controls-top-right")) {
+    const settings = getDirectToolbarChild(target, target.querySelector(YOUTUBE_EMBED_SETTINGS_SELECTOR));
+    if (settings?.nextSibling && target.insertBefore) target.insertBefore(button, settings.nextSibling);
+    else target.append(button);
+    return;
+  }
   if (platform === "youtube" && target.id === "right-controls") {
     // In a Short's control pill: after the captions button, before the menu and fullscreen buttons.
     const next = [...(target.children || [])].find((child) => child.id === "menu-button" || child.id === "fullscreen-button-shape");
@@ -6755,6 +6788,11 @@ async function initializeContentScript() {
     if (!platform) return;
   }
   contentPlatform = platform;
+  // A YouTube player embedded in another site's page: the worker remembers the tab so the popup's
+  // subtitle switch and settings changes reach this frame too.
+  if (platform === "youtube" && globalThis.top && globalThis.top !== globalThis) {
+    sendRuntimeMessage({ type: "platform.youtube.embedStarted" }).catch(() => {});
+  }
 
   const preferenceGeneration = subtitlePreferenceUpdateGeneration;
   Promise.all([isPlatformEnabled(platform), loadSubtitleStyle(), sendRuntimeMessage({ type: "settings.getSubtitleEnabled" })]).then(([enabled, , preference]) => {
