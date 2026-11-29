@@ -56,6 +56,7 @@ See the introduction website's [LLM selection guide](https://mungi.github.io/ai-
   [ v0.2.5 (2026-11-29) ]
   - Prefer YouTube-provided subtitles: auto-generated subtitles in the target language are now used too, whatever the original subtitles are (uploaded > auto-generated > YouTube auto-translation).
   - YouTube players embedded in other sites: the AST button sits right of the settings (gear) button, the popup's on/off switch applies, and subtitles can be dragged.
+  - Fixed submenus (such as Target language) not showing when the player menu scrolls on a small YouTube player.
 
   [ v0.2.4 (2026-11-24) ]
   - Added summary styles (Brief, Detailed, Custom); large-context models summarize long videos in one request.
