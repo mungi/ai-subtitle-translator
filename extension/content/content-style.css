@@ -259,6 +259,13 @@
   overscroll-behavior: contain;
 }
 
+/* A backdrop filter makes the menu the containing block of its fixed side lists, and the scrolling
+   box then cuts them off, so a scrolling YouTube menu goes without the blur and is a little darker. */
+.ast-provider-menu-youtube.ast-provider-menu-scrollable {
+  backdrop-filter: none;
+  background: rgba(28, 28, 28, 0.96);
+}
+
 .ast-provider-menu-scrollable :is(.ast-source-caption-list, .ast-subtitle-display-list,
   .ast-subtitle-download-list, .ast-target-language-list, .ast-translation-style-list) {
   position: fixed;

@@ -1238,7 +1238,9 @@ function positionProviderSubmenuList(menu, submenu) {
   const opensRight = menu.classList.contains("ast-provider-menu-flyout-right");
   const opensDown = menu.classList.contains("ast-provider-menu-floating") && menu.classList.contains("ast-provider-menu-youtube");
   const left = Math.min(Math.max(margin, opensRight ? row.right : row.left - origin.width), Math.max(margin, viewportWidth - margin - origin.width));
-  const top = Math.min(Math.max(margin, opensDown ? row.top : row.bottom - origin.height), Math.max(margin, viewportHeight - margin - origin.height));
+  // Kept below the top of the player, like the menu, so a page header (YouTube's) does not cover it.
+  const minTop = getProviderMenuClipTop(menu);
+  const top = Math.min(Math.max(minTop, opensDown ? row.top : row.bottom - origin.height), Math.max(margin, viewportHeight - margin - origin.height));
   // Measured from where it landed at 0,0, so a transformed player ancestor does not shift it.
   list.style.left = `${Math.round(left - origin.left)}px`;
   list.style.top = `${Math.round(top - origin.top)}px`;

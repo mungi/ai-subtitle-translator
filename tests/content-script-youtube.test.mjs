@@ -6161,3 +6161,34 @@ test("a YouTube player in another site's frame tells the worker, so the popup sw
   await flushPromises();
   assert.equal(topLevel.sentMessages.some((message) => message.type === "platform.youtube.embedStarted"), false);
 });
+
+test("a scrolling YouTube menu's side list opens beside its row, below a page header, without a blur that would cut it off", () => {
+  const h = createYoutubeHarness({ subtitlePreference: { enabled: false } });
+  vm.runInNewContext(readFileSync("extension/content/content-script.js", "utf8"), h.context);
+  h.context.document.documentElement.clientHeight = 560;
+  h.context.document.documentElement.clientWidth = 1000;
+  // The player starts below YouTube's 56 px header and clips what overflows it.
+  h.moviePlayer.getBoundingClientRect = () => ({ top: 56, bottom: 446, left: 0, right: 840, width: 840, height: 390 });
+  h.context.getComputedStyle = (element) => ({ position: "relative", overflow: element === h.moviePlayer ? "hidden" : "visible" });
+  const menu = new FakeElement("div");
+  menu.classList.add("ast-provider-menu-scrollable");
+  const submenu = new FakeElement("div");
+  submenu.className = "ast-target-language-submenu";
+  submenu.getBoundingClientRect = () => ({ top: 150, bottom: 186, left: 717, right: 973, width: 256, height: 36 });
+  const list = new FakeElement("div");
+  list.className = "ast-target-language-list";
+  list.getBoundingClientRect = () => ({ top: 0, bottom: 320, left: 0, right: 256, width: 256, height: 320 });
+  submenu.querySelector = () => list;
+  menu.append(submenu);
+  h.moviePlayer.append(menu);
+  h.context.menu = menu;
+  h.context.submenu = submenu;
+
+  vm.runInNewContext("positionProviderSubmenuList(menu, submenu)", h.context);
+  assert.equal(list.style.left, "461px");
+  // Bottom-aligned with its row would put it at -134 px; it stays 8 px below the player's top instead.
+  assert.equal(list.style.top, "64px");
+
+  // backdrop-filter would make the menu the containing block of its fixed side lists.
+  assert.match(contentCss, /\.ast-provider-menu-youtube\.ast-provider-menu-scrollable \{\s*backdrop-filter: none;/);
+});
