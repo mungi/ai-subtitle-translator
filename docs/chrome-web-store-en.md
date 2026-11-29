@@ -26,7 +26,7 @@ See the introduction website for the full list of supported sites: https://mungi
   - Choose a source subtitle language provided by the video (default: English)
   - Subtitle display, position adjustment, and width adjustment
   - Choose dual, source, or translated subtitles (default: dual subtitles)
-  - Use YouTube's own subtitles in your language, or YouTube's auto-translation, when available (optional)
+  - Use YouTube's own subtitles in your language (uploaded or auto-generated), or YouTube's auto-translation, when available (optional)
   - Separate fonts for the original and translated lines, and a choice of translation position (top or bottom)
   - Regroup auto-generated subtitles into phrases for easier reading
   - Translation status and progress shown in the player menu

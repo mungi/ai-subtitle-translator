@@ -56,7 +56,7 @@
     for (const waiter of targetWaiters) {
       if (result?.videoId !== waiter.request.videoId || result.targetLanguage !== waiter.request.targetLanguage) continue;
       const caption = result.caption;
-      const valid = caption && ["human", "auto"].includes(caption.source)
+      const valid = caption && ["human", "asr", "auto"].includes(caption.source)
         && /^[\w-]{1,35}$/.test(caption.languageCode || "")
         && typeof caption.text === "string" && caption.text.trim() && caption.text.length <= MAX_CAPTION_CHARS;
       waiter.finish(valid
@@ -93,7 +93,8 @@
         window.postMessage({ type: "ast.youtube.trackListRequest", videoId }, location.origin);
       });
     },
-    // Asks the page for a human caption track in the target language; resolves null when there is none.
+    // Asks the page for YouTube's captions in the target language (human, auto-generated, or
+    // auto-translated, in that order); resolves null when there are none.
     requestTarget(request) {
       // The page makes one attempt per video and language, so later calls reuse that answer.
       const key = `${request.videoId}:${request.targetLanguage}`;

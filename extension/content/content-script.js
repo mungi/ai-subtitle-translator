@@ -5294,7 +5294,8 @@ function buildYoutubeProvidedTranslation(document, caption) {
   if (caption.videoId !== document.videoId) return null;
   const targetCues = parseYoutubeTranscriptPayloadOnPage(caption.text);
   const sourceCues = sourceDocumentsBySegmented.get(document)?.cues || document.cues;
-  if (caption.source === "auto" && !isUsableYoutubeAutoTranslation(sourceCues, targetCues)) return null;
+  // Machine-made tracks (auto-generated or auto-translated) may cover only part of the video.
+  if (caption.source !== "human" && !isUsableYoutubeAutoTranslation(sourceCues, targetCues)) return null;
   const cues = alignTargetCuesToSource(document.cues, targetCues, sourceCues);
   return cues ? { languageCode: caption.languageCode, source: caption.source, cues } : null;
 }

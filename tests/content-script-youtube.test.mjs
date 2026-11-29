@@ -4930,6 +4930,31 @@ test("YouTube auto-translation that runs well past the source span falls back to
   assert.ok(harness.sentMessages.some((message) => message.type === "translation.translateDocument"));
 });
 
+test("an auto-generated YouTube track in the target language is shown as YouTube captions", async () => {
+  const { harness } = createHumanCaptionHarness({ targetCaption: { ...autoTranslation(["안녕", "세상"]), source: "asr" } });
+  vm.runInNewContext(readFileSync("extension/content/content-script.js", "utf8"), harness.context);
+  await flushPromises();
+  await clickAstToggle(harness.controls.querySelector("#ast-toolbar-button"));
+  await flushPromises();
+  await flushPromises();
+
+  assert.deepEqual(harness.video.astSubtitleCues.map((cue) => cue.text), ["안녕", "세상"]);
+  assert.equal(vm.runInNewContext("subtitleState.youtubeProvidedTranslationSource", harness.context), "asr");
+  assert.equal(harness.sentMessages.some((message) => message.type === "translation.translateDocument"), false);
+});
+
+test("an auto-generated YouTube target track that runs well past the source span falls back to our translation", async () => {
+  const lines = Array.from({ length: 20 }, (_, i) => `줄 ${i}`);
+  const { harness } = createHumanCaptionHarness({ targetCaption: { ...autoTranslation(lines), source: "asr" } });
+  vm.runInNewContext(readFileSync("extension/content/content-script.js", "utf8"), harness.context);
+  await flushPromises();
+  await clickAstToggle(harness.controls.querySelector("#ast-toolbar-button"));
+  await flushPromises();
+  await flushPromises();
+
+  assert.ok(harness.sentMessages.some((message) => message.type === "translation.translateDocument"));
+});
+
 const phraseSegmentationSource = readFileSync("extension/content/phrase-segmentation.js", "utf8");
 const asrDocument = {
   platform: "youtube",

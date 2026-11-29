@@ -988,7 +988,7 @@
     "message": "YouTube 제공 자막 우선"
   },
   "preferYoutubeProvidedTranslationGuide": {
-    "message": "YouTube에 목표 언어로 된 사람 자막이 있으면 그 자막을, 없으면 YouTube 자동 번역을 번역 대신 보여 줍니다. 사람 자막이 항상 우선합니다. 선택한 번역 스타일로 직접 번역하려면 끄세요."
+    "message": "YouTube에 목표 언어 자막이 있으면 원문 자막과 관계없이 그 자막을 번역 대신 보여 줍니다. 사람이 올린 자막, 자동 생성 자막, YouTube 자동 번역 순으로 사용합니다. 선택한 번역 스타일로 직접 번역하려면 끄세요."
   },
   "phraseSegmentation": {
     "message": "자막을 구문 단위로 재구성"

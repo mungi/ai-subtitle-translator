@@ -988,7 +988,7 @@
     "message": "YouTube 提供の字幕を優先"
   },
   "preferYoutubeProvidedTranslationGuide": {
-    "message": "翻訳する代わりに、YouTube にある翻訳先言語の人による字幕を、なければ YouTube の自動翻訳を表示します。人による字幕が常に優先されます。選択した翻訳スタイルで翻訳するにはオフにしてください。"
+    "message": "翻訳する代わりに、YouTube にある翻訳先言語の字幕を、元の字幕に関係なく表示します。アップロードされた字幕、自動生成字幕、YouTube の自動翻訳の順に使います。選択した翻訳スタイルで翻訳するにはオフにしてください。"
   },
   "phraseSegmentation": {
     "message": "字幕をフレーズ単位で再構成"
