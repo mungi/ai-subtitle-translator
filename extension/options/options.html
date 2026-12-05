@@ -121,12 +121,12 @@
             <input id="toggleDeeplearningai" type="checkbox">
             <span>DeepLearning.AI</span>
           </label>
-        </div>
-        <div class="supported-sites-toggles supported-sites-generic" role="group" data-i18n-aria-label="genericPlayerToggle">
-          <label class="checkbox-field">
-            <input id="toggleGeneric" type="checkbox">
-            <span data-i18n="genericPlayerToggle"></span>
-          </label>
+          <div class="supported-sites-generic" role="group" data-i18n-aria-label="genericPlayerToggle">
+            <label class="checkbox-field">
+              <input id="toggleGeneric" type="checkbox">
+              <span data-i18n="genericPlayerToggle"></span>
+            </label>
+          </div>
         </div>
         <p class="section-description generic-player-description" data-i18n="genericPlayerDescription"></p>
         <p class="section-description generic-player-description generic-player-report"><span data-i18n="genericPlayerReportPrefix"></span><a href="https://github.com/mungi/ai-subtitle-translator/issues/new" target="_blank" rel="noreferrer">https://github.com/mungi/ai-subtitle-translator/issues/new</a></p>
@@ -194,6 +194,14 @@
           <label class="wide system-prompt-field">
             <textarea id="systemPrompt" class="system-prompt-textarea" rows="8" spellcheck="false" readonly data-i18n-aria-label="systemPromptAriaLabel"></textarea>
           </label>
+          <div class="wide unit-localization-row">
+            <label class="checkbox-field">
+              <input id="localizeUnits" type="checkbox" aria-describedby="localizeUnitsGuide">
+              <span class="checkbox-title" data-i18n="localizeUnits"></span>
+              <span id="localizeUnitsGuide" class="checkbox-guide" data-i18n="localizeUnitsGuide"></span>
+            </label>
+            <select id="unitCountry" data-i18n-aria-label="unitCountry"></select>
+          </div>
           <label class="wide checkbox-field">
             <input id="preferYoutubeProvidedTranslation" type="checkbox" aria-describedby="preferYoutubeProvidedTranslationGuide">
             <span class="checkbox-title" data-i18n="preferYoutubeProvidedTranslation"></span>
@@ -208,16 +216,18 @@
             <input id="phraseSegmentationSkipYoutubeManual" type="checkbox">
             <span class="checkbox-title" data-i18n="phraseSegmentationSkipYoutubeManual"></span>
           </label>
-          <label class="wide checkbox-field">
-            <input id="wordProgressHighlight" type="checkbox">
-            <span class="checkbox-title" data-i18n="wordProgressHighlight"></span>
-          </label>
-          <div class="wide cache-action-row">
+          <div class="wide split-option-row">
             <label class="checkbox-field">
-              <input id="cacheTranslations" type="checkbox">
-              <span data-i18n="cacheTranslations"></span>
+              <input id="wordProgressHighlight" type="checkbox">
+              <span class="checkbox-title" data-i18n="wordProgressHighlight"></span>
             </label>
-            <button id="clearCache" type="button" class="ghost" data-i18n="clearCache"></button>
+            <div class="cache-action-row">
+              <label class="checkbox-field">
+                <input id="cacheTranslations" type="checkbox">
+                <span data-i18n="cacheTranslations"></span>
+              </label>
+              <button id="clearCache" type="button" class="ghost" data-i18n="clearCache"></button>
+            </div>
           </div>
         </div>
       </section>

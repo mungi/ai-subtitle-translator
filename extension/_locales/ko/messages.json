@@ -988,7 +988,7 @@
     "message": "YouTube 제공 자막 우선"
   },
   "preferYoutubeProvidedTranslationGuide": {
-    "message": "YouTube에 목표 언어 자막이 있으면 원문 자막과 관계없이 그 자막을 번역 대신 보여 줍니다. 사람이 올린 자막, 자동 생성 자막, YouTube 자동 번역 순으로 사용합니다. 선택한 번역 스타일로 직접 번역하려면 끄세요."
+    "message": "목표 언어 자막이 YouTube에 있으면 번역 대신 그 자막을 보여 줍니다(업로드 자막 → 자동 생성 → 자동 번역 순)."
   },
   "phraseSegmentation": {
     "message": "자막을 구문 단위로 재구성"
@@ -997,7 +997,16 @@
     "message": "직접 업로드한 자막은 그대로 사용"
   },
   "phraseSegmentationGuide": {
-    "message": "자동 생성 자막처럼 짧게 끊기는 자막과 문장 중간에서 줄이 나뉜 사이트 자막을 읽기 좋은 구문 단위로 다시 묶습니다. 단어별 시간이 있는 자동 생성 자막은 각 단어의 원래 시간을 그대로 유지합니다."
+    "message": "짧게 끊기거나 문장 중간에서 나뉜 자막을 읽기 좋은 구문으로 다시 묶습니다. 단어별 시간은 그대로 유지합니다."
+  },
+  "localizeUnits": {
+    "message": "국가별 단위 반영(LLM 번역 한정)"
+  },
+  "localizeUnitsGuide": {
+    "message": "화폐·온도·길이 등을 선택한 국가 기준으로 환산해 괄호로 덧붙입니다. 화폐는 환율 기준 근사값입니다."
+  },
+  "unitCountry": {
+    "message": "단위 기준 국가"
   },
   "wordProgressHighlight": {
     "message": "단어 진행 표시(YouTube 한정)"

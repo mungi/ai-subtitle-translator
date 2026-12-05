@@ -1,3 +1,5 @@
+import { buildUnitLocalizationPromptLines } from "./unit-localization.js";
+
 export const DEEPL_ENDPOINTS = {
   free: "https://api-free.deepl.com/v2/translate",
   pro: "https://api.deepl.com/v2/translate"
@@ -386,10 +388,11 @@ export function extractStyleSystemPrompt(systemPrompt) {
     .trim();
 }
 
-export function buildPresetSystemPrompt(styleId = "lecture", targetLanguage = "ko") {
+export function buildPresetSystemPrompt(styleId = "lecture", targetLanguage = "ko", settings = {}) {
   return [
     ...COMMON_SYSTEM_PROMPT_LINES,
     buildStyleSystemPrompt(styleId),
+    ...buildUnitLocalizationPromptLines(settings),
     `Target language: ${normalizeTargetLanguageForPrompt(targetLanguage)}.`
   ].join("\n");
 }
@@ -410,12 +413,13 @@ export function buildSystemPromptFromSettings(settings = {}) {
       return [
         ...COMMON_SYSTEM_PROMPT_LINES,
         resolvedCustomSystemPrompt,
+        ...buildUnitLocalizationPromptLines(settings),
         `Target language: ${targetLanguage}.`
       ].join("\n");
     }
   }
 
-  return buildPresetSystemPrompt(settings.translationStyle || "lecture", settings.targetLanguage);
+  return buildPresetSystemPrompt(settings.translationStyle || "lecture", settings.targetLanguage, settings);
 }
 
 export function normalizeLlmParallelRequests(value) {
@@ -563,6 +567,9 @@ export const DEFAULT_SETTINGS = {
   sourceCaptionLanguages: {},
   phraseSegmentationSkipYoutubeManual: true,
   wordProgressHighlight: true,
+  // LLM translations add values converted for this country. Empty means the browser language's country.
+  localizeUnits: true,
+  unitCountry: "",
   customSystemPrompt: DEFAULT_CUSTOM_STYLE_SYSTEM_PROMPT,
   custom2SystemPrompt: DEFAULT_CUSTOM_2_STYLE_SYSTEM_PROMPT,
   summaryStyle: "detailed",

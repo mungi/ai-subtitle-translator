@@ -5,6 +5,8 @@ import { assertProviderEndpoint } from "./provider-security.js";
 import { getCustomSystemPromptSettingKey, getDeepLEndpoint, isCustomTranslationStyle, buildSystemPromptFromSettings, buildStyleSystemPrompt, extractStyleSystemPrompt, normalizeLlmParallelRequests } from "./defaults.js";
 import { isCustomLlmProviderId } from "./custom-llm-options.js";
 import { getSettings } from "./storage.js";
+import { getExchangeRates } from "./exchange-rates.js";
+import { buildUnitLocalizationPromptLines } from "./unit-localization.js";
 import { decodeXmlEntities, normalizeCue, validateCues } from "./subtitles.js";
 
 const TRANSLATION_CACHE_KEY = "translationCache";
@@ -485,6 +487,8 @@ function buildCacheKey(document, settings, provider) {
     usesTranslationStyle && isCustomTranslationStyle(settings.translationStyle)
       ? String(hashString(settings[getCustomSystemPromptSettingKey(settings.translationStyle)] || ""))
       : "",
+    // Only present while the option is on, so keys made without it stay the same.
+    ...(usesTranslationStyle && settings.localizeUnits === true ? [`units-${settings.unitCountry || ""}`] : []),
     provider.id,
     provider.model,
     ...(provider.apiStyle === "google-translate" ? ["google-batch-v1"] : []),
@@ -969,8 +973,9 @@ async function fetchLlmChunkTranslations(provider, settings, chunk, contextBefor
     "Translate each input sentence group naturally. Correct clear ASR errors; preserve facts, ambiguity, names and technical terms. Each ID is one sentence group: keep its meaning within that group. Context is reference only.",
     "Return only JSON: {\"translations\":[{\"id\":\"input ID\",\"text\":\"translation\"}]}. Return every input ID exactly once, nonempty; no extra IDs or commentary.",
     isCustomTranslationStyle(settings.translationStyle)
-      ? extractStyleSystemPrompt(settings[getCustomSystemPromptSettingKey(settings.translationStyle)] || buildSystemPromptFromSettings(settings))
+      ? extractStyleSystemPrompt(settings[getCustomSystemPromptSettingKey(settings.translationStyle)] || buildSystemPromptFromSettings({ ...settings, localizeUnits: false }))
       : buildStyleSystemPrompt(settings.translationStyle || "lecture"),
+    ...buildUnitLocalizationPromptLines(settings),
     `Target language: ${settings.targetLanguage || "ko"}.`
   ].join("\n") : null;
   const requestOptions = {
@@ -1585,12 +1590,15 @@ export async function translateSubtitleDocument(document, {
       cues: createTranslatedCues({ ...document, cues: document.cues.filter((cue) => cachedTranslations.some((item) => item.id === cue.id)) }, cachedTranslations) });
   }
   const groupedDocument = { ...document, cues: sentenceGroups };
+  // Rates only matter for money amounts; without them the prompt says to leave money unconverted.
+  const exchangeRates = settings.localizeUnits === true ? await getExchangeRates({ signal }) : null;
+  throwIfAborted(signal);
   const chunks = splitLlmChunksAtSentenceBoundaries(splitDocumentIntoChunks(groupedDocument, Math.min(effectiveChunkSize, 3000), 40, {
     initialStartTime,
     maxDurationSeconds: settings.maxChunkDurationSeconds
   })).map((chunk) => ({ ...chunk, sentenceGroups: chunk.cues, cues: chunk.cues.flatMap((group) => group.members) }));
   try {
-    const translations = await translateLlmChunksWithPriority(provider, { ...settings, sentenceGroupTranslation: true, groupCache, allowAlignmentFallback: allowFallback }, document, chunks, onProgress, signal, getPriorityTime);
+    const translations = await translateLlmChunksWithPriority(provider, { ...settings, exchangeRates, sentenceGroupTranslation: true, groupCache, allowAlignmentFallback: allowFallback }, document, chunks, onProgress, signal, getPriorityTime);
     throwIfAborted(signal);
     const translatedDocument = mergeTranslations(document, translations);
     const result = {

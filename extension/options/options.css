@@ -280,10 +280,6 @@ button.ghost {
   margin-top: 16px;
 }
 
-.supported-sites-toggles + .supported-sites-toggles {
-  margin-top: 10px;
-}
-
 /* The supported sites line up in columns, like a left-aligned table: six per row, then three on
    narrower windows, then one. */
 .supported-sites-toggles.supported-sites-list {
@@ -291,6 +287,14 @@ button.ghost {
   grid-template-columns: repeat(6, max-content);
   align-items: center;
   gap: 12px 28px;
+}
+
+/* The generic player fills the free cells at the right of the last row of sites. It adds no width
+   of its own, so the site columns stay as wide as the site names and its label runs on to the right. */
+.supported-sites-generic {
+  grid-column: 5 / -1;
+  contain: inline-size;
+  white-space: nowrap;
 }
 
 .generic-player-description {
@@ -446,6 +450,18 @@ label {
   min-height: 18px;
 }
 
+/* Two short options side by side: the left one in the left half, the other in the right half. */
+.split-option-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 16px;
+}
+
+.split-option-row > .checkbox-field {
+  align-self: center;
+}
+
 .cache-action-row {
   display: flex;
   align-items: center;
@@ -460,6 +476,27 @@ label {
 
 .cache-action-row button {
   white-space: nowrap;
+}
+
+/* The country the units follow sits at the right end of the option's row. */
+.unit-localization-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.unit-localization-row .checkbox-field {
+  flex: 1 1 auto;
+  align-self: center;
+  min-width: 0;
+}
+
+.unit-localization-row select {
+  flex: 0 0 148px;
+  width: 148px;
+  min-height: 32px;
+  padding: 5px 8px;
+  font-size: 13px;
 }
 
 label span {
@@ -1000,6 +1037,10 @@ textarea:focus {
     min-width: 0;
   }
 
+  .split-option-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .settings-shell {
     width: calc(100vw - 24px);
     margin-top: 12px;
@@ -1136,10 +1177,20 @@ textarea:focus {
   .supported-sites-toggles.supported-sites-list {
     grid-template-columns: repeat(3, max-content);
   }
+
+  .supported-sites-generic {
+    grid-column: 2 / -1;
+  }
 }
 
 @media (max-width: 500px) {
   .supported-sites-toggles.supported-sites-list {
     grid-template-columns: max-content;
+  }
+
+  .supported-sites-generic {
+    grid-column: auto;
+    contain: none;
+    white-space: normal;
   }
 }

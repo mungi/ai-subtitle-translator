@@ -80,6 +80,8 @@ test("cached Google Translate fallback does not suppress a later Google AI reque
     targetLanguage: "ko",
     translationStyle: "technical",
     cacheTranslations: true,
+    // Only provider requests are counted here; exchange rates have their own test.
+    localizeUnits: false,
     providerTestStatus: { google: "success" },
     providers: {
       google: {

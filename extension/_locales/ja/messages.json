@@ -988,7 +988,7 @@
     "message": "YouTube 提供の字幕を優先"
   },
   "preferYoutubeProvidedTranslationGuide": {
-    "message": "翻訳する代わりに、YouTube にある翻訳先言語の字幕を、元の字幕に関係なく表示します。アップロードされた字幕、自動生成字幕、YouTube の自動翻訳の順に使います。選択した翻訳スタイルで翻訳するにはオフにしてください。"
+    "message": "翻訳先言語の字幕が YouTube にあれば、翻訳せずにその字幕を表示します(アップロード → 自動生成 → 自動翻訳の順)。"
   },
   "phraseSegmentation": {
     "message": "字幕をフレーズ単位で再構成"
@@ -997,7 +997,16 @@
     "message": "アップロードされた字幕はそのまま使用"
   },
   "phraseSegmentationGuide": {
-    "message": "自動生成字幕のように短く区切られた字幕や、文の途中で行が分かれたサイトの字幕を、読みやすいフレーズ単位にまとめ直します。単語ごとの時間がある自動生成字幕は、各単語の元の時間をそのまま保ちます。"
+    "message": "短く区切られた字幕や文の途中で分かれた字幕を、読みやすいフレーズにまとめ直します。単語ごとの時間は保ちます。"
+  },
+  "localizeUnits": {
+    "message": "国に合わせて単位を反映(LLM翻訳のみ)"
+  },
+  "localizeUnitsGuide": {
+    "message": "通貨・温度・長さなどを選んだ国の単位に換算し、括弧で添えます。通貨は為替レートによる概算です。"
+  },
+  "unitCountry": {
+    "message": "単位の基準とする国"
   },
   "wordProgressHighlight": {
     "message": "単語の進行表示（YouTube のみ）"

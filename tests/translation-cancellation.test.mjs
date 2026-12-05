@@ -21,6 +21,8 @@ test("canceling a translation aborts provider requests without retries or fallba
         activeProvider: providerId,
         targetLanguage: "ko",
         cacheTranslations: false,
+        // Only provider requests are counted here; exchange rates have their own test.
+        localizeUnits: false,
         providers: {
           google: { apiKey: "test-google-key", model: "gemini-3.1-flash-lite" },
           deepl: { apiKey: "test-deepl-key" }

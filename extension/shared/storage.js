@@ -1,6 +1,7 @@
 import { buildDefaultCustom2StyleSystemPrompt, buildDefaultCustomStyleSystemPrompt, DEFAULT_SETTINGS, DEFAULT_SUMMARY_SYSTEM_PROMPT, extractStyleSystemPrompt, getTargetLanguageLabel, normalizeCustomStyleLabel, normalizeLlmParallelRequests, normalizeSummaryStyle, normalizeSummarySystemPrompt, PROVIDERS, TARGET_LANGUAGES, WEB_FONT_PRESETS } from "./defaults.js";
 import { clearEncryptedProviderSecrets, readEncryptedProviderSecrets, writeEncryptedProviderSecrets } from "./secret-storage.js";
 import { normalizeGenericHosts } from "./platform-urls.js";
+import { getBrowserUnitCountry, normalizeUnitCountry } from "./unit-localization.js";
 import { CUSTOM_HEADER_SECRET_SUFFIX, isCustomLlmProviderId, normalizeCustomHeaders, normalizeJsonMode, normalizeReasoningEffort } from "./custom-llm-options.js";
 
 const SETTINGS_KEY = "llmSettings";
@@ -181,6 +182,8 @@ export function normalizeSettings(settings = {}) {
     sourceCaptionLanguages: normalizeSourceCaptionLanguages(settings.sourceCaptionLanguages),
     phraseSegmentationSkipYoutubeManual: settings.phraseSegmentationSkipYoutubeManual !== false,
     wordProgressHighlight: settings.wordProgressHighlight !== false,
+    localizeUnits: settings.localizeUnits !== false,
+    unitCountry: normalizeUnitCountry(settings.unitCountry, getBrowserUnitCountry()),
     customSystemPrompt: extractStyleSystemPrompt(settings.customSystemPrompt || defaults.customSystemPrompt || buildDefaultCustomStyleSystemPrompt(targetLanguage)),
     custom2SystemPrompt: extractStyleSystemPrompt(settings.custom2SystemPrompt || defaults.custom2SystemPrompt || buildDefaultCustom2StyleSystemPrompt()),
     // Settings saved before summary styles existed: an edited prompt keeps being used as Custom.

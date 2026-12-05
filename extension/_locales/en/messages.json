@@ -988,7 +988,7 @@
     "message": "Prefer YouTube-provided subtitles"
   },
   "preferYoutubeProvidedTranslationGuide": {
-    "message": "Instead of translating, shows YouTube's subtitles in the target language, whatever the original subtitles are: uploaded subtitles first, then auto-generated ones, then YouTube's auto-translation. Turn this off to translate with your selected translation style."
+    "message": "Shows YouTube's subtitles in the target language instead of translating (uploaded, then auto-generated, then auto-translated)."
   },
   "phraseSegmentation": {
     "message": "Restructure subtitles into phrases"
@@ -997,7 +997,16 @@
     "message": "Use uploaded subtitles as they are"
   },
   "phraseSegmentationGuide": {
-    "message": "Regroups subtitles that are cut into short pieces, such as auto-generated captions, and site subtitles split in the middle of a sentence into readable phrases. Auto-generated captions with word timing keep each word at its original time."
+    "message": "Regroups subtitles cut into short pieces or split mid-sentence into readable phrases. Word timing is kept."
+  },
+  "localizeUnits": {
+    "message": "Localize units by country (LLM translation only)"
+  },
+  "localizeUnitsGuide": {
+    "message": "Adds money, temperature, length, and other values converted for the selected country in parentheses. Money is approximate."
+  },
+  "unitCountry": {
+    "message": "Country for units"
   },
   "wordProgressHighlight": {
     "message": "Show word progress (YouTube only)"

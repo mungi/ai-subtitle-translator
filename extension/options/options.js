@@ -9,6 +9,7 @@ import { SIMPLE_GOOGLE_GUIDE_LINKS, stageSimpleGoogleApiKey, captureActiveGoogle
 import { createEncryptedSettingsBackup, decryptSettingsBackup, settingsBackupInternals, validateBackupSeed } from "../shared/settings-backup.js";
 import { getExtensionUiLanguage, getMessage } from "../shared/i18n.js";
 import { getBrowserTargetLanguage, getSettings, normalizeSettings, resetSettings, saveSettings } from "../shared/storage.js";
+import { getBrowserUnitCountry, getUnitCountryName, normalizeUnitCountry, UNIT_COUNTRIES } from "../shared/unit-localization.js";
 
 const uiLanguage = getExtensionUiLanguage();
 const STYLE_MESSAGE_KEYS = {
@@ -236,6 +237,8 @@ const preferYoutubeProvidedTranslationInput = document.getElementById("preferYou
 const phraseSegmentationInput = document.getElementById("phraseSegmentation");
 const phraseSegmentationSkipYoutubeManualInput = document.getElementById("phraseSegmentationSkipYoutubeManual");
 const wordProgressHighlightInput = document.getElementById("wordProgressHighlight");
+const localizeUnitsInput = document.getElementById("localizeUnits");
+const unitCountrySelect = document.getElementById("unitCountry");
 const providerTabs = document.getElementById("providerTabs");
 const providerForm = document.getElementById("providerForm");
 const testProviderButton = document.getElementById("testProvider");
@@ -939,11 +942,27 @@ function readGeneralSettings() {
   settings.phraseSegmentation = phraseSegmentationInput.checked;
   settings.phraseSegmentationSkipYoutubeManual = phraseSegmentationSkipYoutubeManualInput.checked;
   settings.wordProgressHighlight = wordProgressHighlightInput.checked;
+  settings.localizeUnits = localizeUnitsInput.checked;
+  settings.unitCountry = normalizeUnitCountry(unitCountrySelect.value, getBrowserUnitCountry());
   settings.summaryStyle = normalizeSummaryStyle(summaryStyleSelect.value);
   // Only Custom's prompt is edited here; the other styles show their fixed prompt read-only.
   if (settings.summaryStyle === "custom") {
     settings.summarySystemPrompt = normalizeSummarySystemPrompt(summarySystemPromptTextarea.value);
   }
+}
+
+// Countries in the UI language's alphabetical order. The saved country, or the browser language's
+// country when none was saved, is selected.
+function renderUnitCountrySelect() {
+  const countries = UNIT_COUNTRIES
+    .map((country) => ({ code: country.code, name: getUnitCountryName(country.code, uiLanguage) }))
+    .sort((left, right) => left.name.localeCompare(right.name, uiLanguage));
+  unitCountrySelect.innerHTML = countries
+    .map((country) => `<option value="${country.code}">${escapeHtml(country.name)}</option>`)
+    .join("");
+  unitCountrySelect.value = normalizeUnitCountry(settings.unitCountry, getBrowserUnitCountry());
+  localizeUnitsInput.checked = settings.localizeUnits !== false;
+  unitCountrySelect.disabled = !localizeUnitsInput.checked;
 }
 
 function getChunkDurationMinutes(value = maxChunkDurationMinutesInput.value) {
@@ -1052,6 +1071,7 @@ function renderGeneralSettings() {
   // The YouTube exception only matters while phrase segmentation is on.
   phraseSegmentationSkipYoutubeManualInput.disabled = !phraseSegmentationInput.checked;
   wordProgressHighlightInput.checked = settings.wordProgressHighlight !== false;
+  renderUnitCountrySelect();
   updateSystemPromptTextarea();
   summaryStyleSelect.innerHTML = SUMMARY_STYLES
     .map((style) => `<option value="${style.id}">${t(style.messageKey)}</option>`)
@@ -1942,7 +1962,9 @@ async function resetGeneralSettingsSection() {
     preferYoutubeProvidedTranslation: DEFAULT_SETTINGS.preferYoutubeProvidedTranslation,
     phraseSegmentation: DEFAULT_SETTINGS.phraseSegmentation,
     phraseSegmentationSkipYoutubeManual: DEFAULT_SETTINGS.phraseSegmentationSkipYoutubeManual,
-    wordProgressHighlight: DEFAULT_SETTINGS.wordProgressHighlight
+    wordProgressHighlight: DEFAULT_SETTINGS.wordProgressHighlight,
+    localizeUnits: DEFAULT_SETTINGS.localizeUnits,
+    unitCountry: DEFAULT_SETTINGS.unitCountry
   });
   await persistSectionReset();
 }
@@ -2135,6 +2157,13 @@ async function init() {
   });
   phraseSegmentationInput.addEventListener("change", () => {
     phraseSegmentationSkipYoutubeManualInput.disabled = !phraseSegmentationInput.checked;
+    scheduleAutomaticSave({ immediate: true });
+  });
+  localizeUnitsInput.addEventListener("change", () => {
+    unitCountrySelect.disabled = !localizeUnitsInput.checked;
+    scheduleAutomaticSave({ immediate: true });
+  });
+  unitCountrySelect.addEventListener("change", () => {
     scheduleAutomaticSave({ immediate: true });
   });
   for (const input of [phraseSegmentationSkipYoutubeManualInput, wordProgressHighlightInput]) {

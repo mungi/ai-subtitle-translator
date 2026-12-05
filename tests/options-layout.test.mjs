@@ -289,7 +289,9 @@ test("cache controls are part of general settings instead of provider actions", 
   assert.ok(providerStart < generalStart);
   const sectionActions = extractBlock(optionsHtml, '<div class="section-actions">');
 
-  assert.match(generalHtml, /class="wide cache-action-row"[\s\S]*id="cacheTranslations"[\s\S]*id="clearCache"/);
+  // The cache option takes the right half of the word progress row.
+  assert.match(generalHtml, /class="wide split-option-row">\s*<label class="checkbox-field">\s*<input id="wordProgressHighlight"[\s\S]*?<div class="cache-action-row">[\s\S]*id="cacheTranslations"[\s\S]*id="clearCache"/);
+  assert.match(optionsCss, /\.split-option-row\s*\{[\s\S]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
   assert.doesNotMatch(sectionActions, /id="clearCache"/);
   assert.match(optionsCss, /\.cache-action-row\s*\{[\s\S]*display: flex;/);
 });
@@ -734,13 +736,16 @@ test("supported sites are listed in one aligned grid in the chosen order on the 
   const siteHtml = readFileSync(new URL("../site/index.html", import.meta.url), "utf8");
   const siteScript = readFileSync(new URL("../site/script.js", import.meta.url), "utf8");
   const listStart = optionsHtml.indexOf('class="supported-sites-toggles supported-sites-list"');
-  const listEnd = optionsHtml.indexOf('class="supported-sites-toggles supported-sites-generic"');
+  const listEnd = optionsHtml.indexOf('class="supported-sites-generic"');
   assert.ok(listStart > 0 && listEnd > listStart);
   const order = [...optionsHtml.slice(listStart, listEnd).matchAll(/id="(toggle\w+)"/g)].map((match) => match[1]);
   assert.deepEqual(order, [
     "toggleYoutube", "toggleUdemy", "toggleCoursera", "toggleLinkedin", "toggleEdx", "toggleTed",
     "toggleVimeo", "toggleOreilly", "toggleNvidia", "toggleDeeplearningai"
   ]);
+  // The generic player sits in the free cells at the right of the last row of sites.
+  assert.match(optionsHtml, /<span>DeepLearning\.AI<\/span>\s*<\/label>\s*<div class="supported-sites-generic" role="group"[^>]*>\s*<label class="checkbox-field">\s*<input id="toggleGeneric"[\s\S]*?<\/div>\s*<\/div>/);
+  assert.match(optionsCss, /\.supported-sites-generic \{\s*grid-column: 5 \/ -1;\s*contain: inline-size;/);
   assert.match(optionsHtml, /<input id="toggleNvidia" type="checkbox">\s*<span>NVIDIA<\/span>/);
   assert.match(optionsCss, /\.supported-sites-toggles\.supported-sites-list \{\s*display: grid;\s*grid-template-columns: repeat\(6, max-content\);/);
   assert.match(optionsCss, /@media \(max-width: 820px\) \{\s*\.supported-sites-toggles\.supported-sites-list \{\s*grid-template-columns: repeat\(3, max-content\);/);
