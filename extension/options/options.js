@@ -132,7 +132,7 @@ async function adoptPlayerOwnedChanges(next) {
   }
   if (adoptedKeys.has("wordProgressHighlight")) wordProgressHighlightInput.checked = settings.wordProgressHighlight !== false;
   if (adoptedKeys.has("subtitleDisplayMode")) {
-    renderSubtitleDisplayModeSelect();
+    renderSubtitleDisplayModes();
     applySubtitlePreview();
   }
   if (adoptedKeys.has("translationOnTop")) {
@@ -986,30 +986,36 @@ const SUBTITLE_DISPLAY_MODES = [
   { id: "source", messageKey: "contentMainSubtitles" },
   { id: "translated", messageKey: "contentTranslatedSubtitles" }
 ];
-const subtitleDisplayModeSelect = document.getElementById("subtitleDisplayMode");
+const subtitleDisplayModeGroup = document.getElementById("subtitleDisplayMode");
 
 function normalizeSubtitleDisplayMode(value) {
   return SUBTITLE_DISPLAY_MODES.some((mode) => mode.id === value) ? value : DEFAULT_SETTINGS.subtitleDisplayMode;
 }
 
-function renderSubtitleDisplayModeSelect() {
-  if (!subtitleDisplayModeSelect.options.length) {
-    subtitleDisplayModeSelect.innerHTML = SUBTITLE_DISPLAY_MODES
-      .map((mode) => `<option value="${mode.id}">${escapeHtml(t(mode.messageKey))}</option>`)
+function getSubtitleDisplayModeInputs() {
+  return [...subtitleDisplayModeGroup.querySelectorAll('input[name="subtitleDisplayMode"]')];
+}
+
+function renderSubtitleDisplayModes() {
+  if (!getSubtitleDisplayModeInputs().length) {
+    subtitleDisplayModeGroup.innerHTML = SUBTITLE_DISPLAY_MODES
+      .map((mode) => `<label class="radio-field"><input type="radio" name="subtitleDisplayMode" value="${mode.id}"><span>${escapeHtml(t(mode.messageKey))}</span></label>`)
       .join("");
   }
-  subtitleDisplayModeSelect.value = normalizeSubtitleDisplayMode(settings.subtitleDisplayMode);
+  const selected = normalizeSubtitleDisplayMode(settings.subtitleDisplayMode);
+  for (const input of getSubtitleDisplayModeInputs()) input.checked = input.value === selected;
 }
 
 function readSubtitleStyleSettings() {
-  // Before the list is filled, the saved choice stays as it is.
-  if (subtitleDisplayModeSelect.options.length) {
-    settings.subtitleDisplayMode = normalizeSubtitleDisplayMode(subtitleDisplayModeSelect.value);
+  // Before the buttons are made, the saved choice stays as it is.
+  const checkedDisplayMode = getSubtitleDisplayModeInputs().find((input) => input.checked);
+  if (checkedDisplayMode) {
+    settings.subtitleDisplayMode = normalizeSubtitleDisplayMode(checkedDisplayMode.value);
   }
   settings.subtitleStyle = {
     ...(settings.subtitleStyle || {}),
     fontSize: Number(subtitleStyleInputs.fontSize.value || 30),
-    sourceFontSize: Number(subtitleStyleInputs.sourceFontSize.value || 26),
+    sourceFontSize: Number(subtitleStyleInputs.sourceFontSize.value || 24),
     sourceTextColor: subtitleStyleInputs.sourceTextColor.value,
     ...readFontSlots(),
     textColor: subtitleStyleInputs.textColor.value,
@@ -1172,7 +1178,7 @@ function renderSubtitleStyleSettings() {
   const style = settings.subtitleStyle || {};
   renderFontPresetOptions();
   subtitleStyleInputs.fontSize.value = style.fontSize ?? 30;
-  subtitleStyleInputs.sourceFontSize.value = style.sourceFontSize ?? 26;
+  subtitleStyleInputs.sourceFontSize.value = style.sourceFontSize ?? 24;
   subtitleStyleInputs.sourceTextColor.value = style.sourceTextColor || "#f2f2f2";
   for (const slot of Object.values(fontSlots)) {
     slot.select.value = style[slot.keys.fontPreset] || style.fontPreset || "gangwon-moduche";
@@ -1194,7 +1200,7 @@ function renderSubtitleStyleSettings() {
   subtitleStyleInputs.pendingBackgroundColor.value = style.pendingBackgroundColor || "#750000";
   subtitleStyleInputs.backgroundOpacity.value = style.backgroundOpacity ?? 0.8;
   subtitleStyleInputs.translationOnTop.checked = style.translationOnTop === true;
-  renderSubtitleDisplayModeSelect();
+  renderSubtitleDisplayModes();
   updateCustomWebFontVisibility();
   applySubtitlePreview();
 }
@@ -2151,7 +2157,7 @@ async function init() {
     input.addEventListener("input", applySubtitlePreview);
     input.addEventListener("change", applySubtitlePreview);
   });
-  subtitleDisplayModeSelect.addEventListener("change", () => {
+  subtitleDisplayModeGroup.addEventListener("change", () => {
     applySubtitlePreview();
     scheduleAutomaticSave({ immediate: true });
   });

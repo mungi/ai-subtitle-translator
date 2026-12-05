@@ -668,7 +668,7 @@ test("subtitle style has a source font group above a translation font group, eac
   for (const id of ["subtitleFontSize", "subtitleFontFamily", "subtitleTextColor", "subtitleCustomWebFontCss", "subtitleLocalFont", "translationLoadLocalFonts"]) {
     assert.match(translationHtml, new RegExp(`id="${id}"`));
   }
-  assert.ok(optionsJs.includes("sourceFontSize: Number(subtitleStyleInputs.sourceFontSize.value || 26),"));
+  assert.ok(optionsJs.includes("sourceFontSize: Number(subtitleStyleInputs.sourceFontSize.value || 24),"));
   assert.ok(optionsJs.includes("sourceTextColor: subtitleStyleInputs.sourceTextColor.value,"));
   assert.ok(optionsJs.includes('keys: { fontPreset: "sourceFontPreset", fontFamily: "sourceFontFamily", webFontCss: "sourceWebFontCss", customWebFontCss: "sourceCustomWebFontCss", localFontName: "sourceLocalFontName" }'));
 });
@@ -696,9 +696,10 @@ test("subtitle preview draws one background box around both lines, like the play
 });
 
 test("the line order checkbox sits under the subtitle preview, with the display choice at its right", () => {
-  assert.match(optionsHtml, /<\/div>\s*<\/div>\s*<div class="subtitle-order-row">\s*<label class="checkbox-field subtitle-order-field">\s*<input id="subtitleTranslationOnTop" type="checkbox">[\s\S]*?<\/label>\s*<select id="subtitleDisplayMode" data-i18n-aria-label="subtitleDisplayMode"><\/select>\s*<\/div>/);
+  assert.match(optionsHtml, /<\/div>\s*<\/div>\s*<div class="subtitle-order-row">\s*<label class="checkbox-field subtitle-order-field">\s*<input id="subtitleTranslationOnTop" type="checkbox">[\s\S]*?<\/label>\s*<div id="subtitleDisplayMode" class="subtitle-display-modes" role="radiogroup" data-i18n-aria-label="subtitleDisplayMode"><\/div>\s*<\/div>/);
   assert.ok(optionsJs.includes('{ id: "dual", messageKey: "contentDualSubtitles" }'));
-  assert.ok(optionsJs.includes("settings.subtitleDisplayMode = normalizeSubtitleDisplayMode(subtitleDisplayModeSelect.value);"));
+  assert.ok(optionsJs.includes('<input type="radio" name="subtitleDisplayMode" value="${mode.id}">'));
+  assert.ok(optionsJs.includes("settings.subtitleDisplayMode = normalizeSubtitleDisplayMode(checkedDisplayMode.value);"));
   // Line order only matters while both lines are shown.
   assert.ok(optionsJs.includes('subtitleStyleInputs.translationOnTop.disabled = displayMode !== "dual";'));
   assert.ok(optionsJs.includes("translationOnTop: subtitleStyleInputs.translationOnTop.checked"));

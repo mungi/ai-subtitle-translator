@@ -609,7 +609,7 @@ export const DEFAULT_SETTINGS = {
     customWebFontCss: DEFAULT_CUSTOM_WEB_FONT_CSS,
     width: 1024,
     textColor: "#e2ffad",
-    sourceFontSize: 26,
+    sourceFontSize: 24,
     sourceTextColor: "#f2f2f2",
     // The original line defaults to Arial at regular weight in every language; the translation font
     // varies by language and stays bold (700), as subtitles looked before the weight setting.

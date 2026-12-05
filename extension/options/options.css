@@ -867,19 +867,38 @@ textarea:focus {
 
 .subtitle-order-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 32px;
   margin-top: 8px;
 }
 
-/* Which lines the player shows, at the right end of the line-order option. */
-.subtitle-order-row select {
-  flex: 0 0 148px;
-  width: 148px;
-  min-height: 32px;
-  margin-left: auto;
-  padding: 5px 8px;
+/* Which lines the player shows, as radio buttons right after the line-order option. */
+.subtitle-display-modes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.subtitle-display-modes .radio-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.subtitle-display-modes .radio-field input {
+  width: 16px;
+  min-height: 16px;
+  margin: 0;
+  accent-color: var(--accent, #2563eb);
+}
+
+.subtitle-display-modes .radio-field span {
+  color: var(--text);
   font-size: 13px;
+  font-weight: 500;
 }
 
 .subtitle-style-preview:focus {
