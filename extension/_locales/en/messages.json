@@ -1020,6 +1020,9 @@
   "translationFontGroup": {
     "message": "Translated subtitle font"
   },
+  "subtitleDisplayMode": {
+    "message": "Subtitle display"
+  },
   "translationOnTop": {
     "message": "Show the translation above the original subtitle"
   },

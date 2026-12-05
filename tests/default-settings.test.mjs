@@ -51,10 +51,10 @@ test("default translation style and subtitle appearance match the intended initi
   assert.match(DEFAULT_SETTINGS.subtitleStyle.webFontCss, /__AST_GOWUN_BATANG_FONT_URL__/);
   assert.equal(DEFAULT_SETTINGS.subtitleStyle.width, 1024);
   assert.equal(DEFAULT_SETTINGS.subtitleStyle.textColor, "#e2ffad");
-  assert.equal(DEFAULT_SETTINGS.subtitleStyle.sourceFontSize, 28);
+  assert.equal(DEFAULT_SETTINGS.subtitleStyle.sourceFontSize, 26);
   assert.equal(DEFAULT_SETTINGS.subtitleStyle.sourceTextColor, "#f2f2f2");
   // A fresh install gets the source defaults instead of copying the translation style.
-  assert.equal(normalizeSettings().subtitleStyle.sourceFontSize, 28);
+  assert.equal(normalizeSettings().subtitleStyle.sourceFontSize, 26);
   assert.equal(normalizeSettings().subtitleStyle.sourceTextColor, "#f2f2f2");
   assert.equal(DEFAULT_SETTINGS.subtitleStyle.shadowBlur, 3);
   assert.equal(DEFAULT_SETTINGS.subtitleStyle.outlineEnabled, true);
@@ -250,7 +250,7 @@ test("the source subtitle font defaults to Arial whatever the translation font, 
   assert.equal(normalizeSettings().subtitleStyle.sourceFontPreset, "system-arial");
   assert.equal(normalizeSettings().subtitleStyle.fontPreset, "gowun-batang");
   // Size and color were not saved here, so the source line uses its own defaults.
-  assert.equal(inherited.sourceFontSize, 28);
+  assert.equal(inherited.sourceFontSize, 26);
   assert.equal(inherited.sourceTextColor, "#f2f2f2");
   // A style saved before the split keeps both lines the same size and color.
   const saved = normalizeSettings({ subtitleStyle: { fontSize: 30, textColor: "#ffffff" } }).subtitleStyle;
@@ -269,9 +269,9 @@ test("the source subtitle font defaults to Arial whatever the translation font, 
   assert.equal(separate.sourceFontFamily, "Arial, sans-serif");
 });
 
-test("the original line is shown above the translation by default", () => {
-  assert.equal(normalizeSettings().subtitleStyle.translationOnTop, false);
-  assert.equal(normalizeSettings({ subtitleStyle: { translationOnTop: true } }).subtitleStyle.translationOnTop, true);
+test("the translation is shown above the original line by default", () => {
+  assert.equal(normalizeSettings().subtitleStyle.translationOnTop, true);
+  assert.equal(normalizeSettings({ subtitleStyle: { translationOnTop: false } }).subtitleStyle.translationOnTop, false);
 });
 
 test("the former 75% subtitle background opacity moves to the 80% default, and other choices stay", () => {

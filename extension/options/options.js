@@ -131,6 +131,10 @@ async function adoptPlayerOwnedChanges(next) {
     preferYoutubeProvidedTranslationInput.checked = settings.preferYoutubeProvidedTranslation !== false;
   }
   if (adoptedKeys.has("wordProgressHighlight")) wordProgressHighlightInput.checked = settings.wordProgressHighlight !== false;
+  if (adoptedKeys.has("subtitleDisplayMode")) {
+    renderSubtitleDisplayModeSelect();
+    applySubtitlePreview();
+  }
   if (adoptedKeys.has("translationOnTop")) {
     subtitleStyleInputs.translationOnTop.checked = settings.subtitleStyle?.translationOnTop === true;
     applySubtitlePreview();
@@ -976,11 +980,36 @@ function updateChunkDurationValue() {
   maxChunkDurationValue.textContent = t("durationMinutes", { minutes });
 }
 
+// Which lines the player shows. The player menu offers the same choice and saves it on its own.
+const SUBTITLE_DISPLAY_MODES = [
+  { id: "dual", messageKey: "contentDualSubtitles" },
+  { id: "source", messageKey: "contentMainSubtitles" },
+  { id: "translated", messageKey: "contentTranslatedSubtitles" }
+];
+const subtitleDisplayModeSelect = document.getElementById("subtitleDisplayMode");
+
+function normalizeSubtitleDisplayMode(value) {
+  return SUBTITLE_DISPLAY_MODES.some((mode) => mode.id === value) ? value : DEFAULT_SETTINGS.subtitleDisplayMode;
+}
+
+function renderSubtitleDisplayModeSelect() {
+  if (!subtitleDisplayModeSelect.options.length) {
+    subtitleDisplayModeSelect.innerHTML = SUBTITLE_DISPLAY_MODES
+      .map((mode) => `<option value="${mode.id}">${escapeHtml(t(mode.messageKey))}</option>`)
+      .join("");
+  }
+  subtitleDisplayModeSelect.value = normalizeSubtitleDisplayMode(settings.subtitleDisplayMode);
+}
+
 function readSubtitleStyleSettings() {
+  // Before the list is filled, the saved choice stays as it is.
+  if (subtitleDisplayModeSelect.options.length) {
+    settings.subtitleDisplayMode = normalizeSubtitleDisplayMode(subtitleDisplayModeSelect.value);
+  }
   settings.subtitleStyle = {
     ...(settings.subtitleStyle || {}),
     fontSize: Number(subtitleStyleInputs.fontSize.value || 30),
-    sourceFontSize: Number(subtitleStyleInputs.sourceFontSize.value || 28),
+    sourceFontSize: Number(subtitleStyleInputs.sourceFontSize.value || 26),
     sourceTextColor: subtitleStyleInputs.sourceTextColor.value,
     ...readFontSlots(),
     textColor: subtitleStyleInputs.textColor.value,
@@ -1040,6 +1069,11 @@ function applySubtitlePreview() {
   subtitleSourcePreview.style.fontWeight = String(clampNumber(style.sourceFontWeight, 100, 900, 400));
   // Grid order moves the source line below the translation without touching the editable element.
   subtitleSourcePreview.style.order = style.translationOnTop ? "1" : "";
+  // The preview shows only the lines the player shows; line order matters only with both lines.
+  const displayMode = settings.subtitleDisplayMode;
+  subtitleSourcePreview.hidden = displayMode === "translated";
+  subtitleStylePreview.hidden = displayMode === "source";
+  subtitleStyleInputs.translationOnTop.disabled = displayMode !== "dual";
 }
 
 function renderGeneralSettings() {
@@ -1138,7 +1172,7 @@ function renderSubtitleStyleSettings() {
   const style = settings.subtitleStyle || {};
   renderFontPresetOptions();
   subtitleStyleInputs.fontSize.value = style.fontSize ?? 30;
-  subtitleStyleInputs.sourceFontSize.value = style.sourceFontSize ?? 28;
+  subtitleStyleInputs.sourceFontSize.value = style.sourceFontSize ?? 26;
   subtitleStyleInputs.sourceTextColor.value = style.sourceTextColor || "#f2f2f2";
   for (const slot of Object.values(fontSlots)) {
     slot.select.value = style[slot.keys.fontPreset] || style.fontPreset || "gangwon-moduche";
@@ -1160,6 +1194,7 @@ function renderSubtitleStyleSettings() {
   subtitleStyleInputs.pendingBackgroundColor.value = style.pendingBackgroundColor || "#750000";
   subtitleStyleInputs.backgroundOpacity.value = style.backgroundOpacity ?? 0.8;
   subtitleStyleInputs.translationOnTop.checked = style.translationOnTop === true;
+  renderSubtitleDisplayModeSelect();
   updateCustomWebFontVisibility();
   applySubtitlePreview();
 }
@@ -1993,6 +2028,7 @@ async function resetSubtitleStyleSettingsSection() {
   await flushAutomaticSave();
   captureCurrentFormState();
   settings.subtitleStyle = clone(normalizeSettings().subtitleStyle);
+  settings.subtitleDisplayMode = DEFAULT_SETTINGS.subtitleDisplayMode;
   subtitleStylePreview.textContent = getDefaultPreviewText();
   subtitleSourcePreview.textContent = t("sourcePreviewText");
   await persistSectionReset();
@@ -2114,6 +2150,10 @@ async function init() {
   Object.values(subtitleStyleInputs).forEach((input) => {
     input.addEventListener("input", applySubtitlePreview);
     input.addEventListener("change", applySubtitlePreview);
+  });
+  subtitleDisplayModeSelect.addEventListener("change", () => {
+    applySubtitlePreview();
+    scheduleAutomaticSave({ immediate: true });
   });
   for (const slot of Object.values(fontSlots)) {
     // Chrome asks for the font permission only on a click, so the list loads on request.

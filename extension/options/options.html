@@ -264,10 +264,13 @@
             <div id="subtitleStylePreview" class="subtitle-style-preview" contenteditable="plaintext-only" role="textbox" aria-multiline="true"></div>
           </div>
         </div>
-        <label class="checkbox-field subtitle-order-field">
-          <input id="subtitleTranslationOnTop" type="checkbox">
-          <span data-i18n="translationOnTop"></span>
-        </label>
+        <div class="subtitle-order-row">
+          <label class="checkbox-field subtitle-order-field">
+            <input id="subtitleTranslationOnTop" type="checkbox">
+            <span data-i18n="translationOnTop"></span>
+          </label>
+          <select id="subtitleDisplayMode" data-i18n-aria-label="subtitleDisplayMode"></select>
+        </div>
         <div class="subtitle-style-groups">
           <fieldset class="subtitle-style-group">
             <legend data-i18n="sourceFontGroup"></legend>

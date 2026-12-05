@@ -1020,6 +1020,9 @@
   "translationFontGroup": {
     "message": "번역 자막 폰트"
   },
+  "subtitleDisplayMode": {
+    "message": "자막 표시 방식"
+  },
   "translationOnTop": {
     "message": "번역 자막을 원문 자막 상단에 표시"
   },

@@ -1020,6 +1020,9 @@
   "translationFontGroup": {
     "message": "翻訳字幕のフォント"
   },
+  "subtitleDisplayMode": {
+    "message": "字幕の表示方法"
+  },
   "translationOnTop": {
     "message": "翻訳字幕を原文字幕の上に表示"
   },

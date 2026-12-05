@@ -865,8 +865,21 @@ textarea:focus {
   border-radius: 0;
 }
 
-.subtitle-order-field {
+.subtitle-order-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   margin-top: 8px;
+}
+
+/* Which lines the player shows, at the right end of the line-order option. */
+.subtitle-order-row select {
+  flex: 0 0 148px;
+  width: 148px;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 5px 8px;
+  font-size: 13px;
 }
 
 .subtitle-style-preview:focus {

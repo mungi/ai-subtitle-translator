@@ -668,7 +668,7 @@ test("subtitle style has a source font group above a translation font group, eac
   for (const id of ["subtitleFontSize", "subtitleFontFamily", "subtitleTextColor", "subtitleCustomWebFontCss", "subtitleLocalFont", "translationLoadLocalFonts"]) {
     assert.match(translationHtml, new RegExp(`id="${id}"`));
   }
-  assert.ok(optionsJs.includes("sourceFontSize: Number(subtitleStyleInputs.sourceFontSize.value || 28),"));
+  assert.ok(optionsJs.includes("sourceFontSize: Number(subtitleStyleInputs.sourceFontSize.value || 26),"));
   assert.ok(optionsJs.includes("sourceTextColor: subtitleStyleInputs.sourceTextColor.value,"));
   assert.ok(optionsJs.includes('keys: { fontPreset: "sourceFontPreset", fontFamily: "sourceFontFamily", webFontCss: "sourceWebFontCss", customWebFontCss: "sourceCustomWebFontCss", localFontName: "sourceLocalFontName" }'));
 });
@@ -695,8 +695,12 @@ test("subtitle preview draws one background box around both lines, like the play
   assert.match(optionsCss, /\.subtitle-preview-stack \.subtitle-style-preview \{[^}]*padding: 0;/);
 });
 
-test("the line order checkbox sits under the subtitle preview", () => {
-  assert.match(optionsHtml, /<\/div>\s*<\/div>\s*<label class="checkbox-field subtitle-order-field">\s*<input id="subtitleTranslationOnTop" type="checkbox">/);
+test("the line order checkbox sits under the subtitle preview, with the display choice at its right", () => {
+  assert.match(optionsHtml, /<\/div>\s*<\/div>\s*<div class="subtitle-order-row">\s*<label class="checkbox-field subtitle-order-field">\s*<input id="subtitleTranslationOnTop" type="checkbox">[\s\S]*?<\/label>\s*<select id="subtitleDisplayMode" data-i18n-aria-label="subtitleDisplayMode"><\/select>\s*<\/div>/);
+  assert.ok(optionsJs.includes('{ id: "dual", messageKey: "contentDualSubtitles" }'));
+  assert.ok(optionsJs.includes("settings.subtitleDisplayMode = normalizeSubtitleDisplayMode(subtitleDisplayModeSelect.value);"));
+  // Line order only matters while both lines are shown.
+  assert.ok(optionsJs.includes('subtitleStyleInputs.translationOnTop.disabled = displayMode !== "dual";'));
   assert.ok(optionsJs.includes("translationOnTop: subtitleStyleInputs.translationOnTop.checked"));
   assert.equal(JSON.parse(readFileSync("extension/_locales/ko/messages.json", "utf8")).translationOnTop.message, "번역 자막을 원문 자막 상단에 표시");
   assert.ok(optionsJs.includes('subtitleSourcePreview.style.order = style.translationOnTop ? "1" : "";'));
