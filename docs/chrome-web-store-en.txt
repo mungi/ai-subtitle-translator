@@ -64,6 +64,12 @@ Naturally translate subtitles of educational content (online courses, lectures, 
 
 📝 Major Changes
 
+v0.2.6 (2026-12-07)
+• Localize units by country (LLM translation only): length, weight, temperature, and similar values get the converted value in parentheses, dates and times follow that country's format, and currency is converted at an approximate exchange rate.
+• Choose the subtitle display (Dual, Source, or Translated subtitles) in Settings.
+• New defaults: the translation is shown above the original subtitle, and the original subtitle size is 24.
+• Fixed the browser freezing when clicking a Short beside a YouTube video.
+
 v0.2.5 (2026-11-29)
 • Prefer YouTube-provided subtitles: auto-generated subtitles in the target language are now used too, whatever the original subtitles are (uploaded > auto-generated > YouTube auto-translation).
 • YouTube players embedded in other sites: the AST button sits right of the settings (gear) button, the popup's on/off switch applies, and subtitles can be dragged.
@@ -82,12 +88,6 @@ v0.2.3 (2026-11-19)
 • The menu now scrolls instead of being cut off when the window is small.
 • Added Hebrew as a target language and showed language codes in the language list.
 • Changed the default reasoning for OpenAI and OpenRouter to low for less literal translations.
-
-v0.2.2 (2026-11-08)
-• Added support for 6 more sites.
-• Added a generic video player (technical preview): add a site from the toolbar popup to translate subtitles of standard HTML5 videos.
-• Custom LLM now allows HTTP on private network addresses (RFC 1918) and .local names, and adds reasoning, JSON response, and extra header settings.
-• Added subtitle font size controls, cleaned up the popup and Settings, and made YouTube caption capture more stable.
 
 ※ For the change history of earlier versions, see GitHub Releases: https://github.com/mungi/ai-subtitle-translator/releases
 
@@ -114,7 +114,7 @@ v0.2.2 (2026-11-08)
 
   What it is actually used for
   - The subtitle script runs only on supported video sites. It does not read or change other websites.
-  - Network requests go only to supported sites for subtitles and to the translation provider you select. Request targets are checked again in code.
+  - Network requests go only to supported sites for subtitles, to the translation provider you select, and to the Frankfurter API for exchange rates. Request targets are checked again in code.
 
 • storage: stores settings, encrypted API keys, and the translation cache in your browser.
 • scripting: runs the script that fetches subtitles on supported video sites.
@@ -130,4 +130,5 @@ v0.2.2 (2026-11-08)
 • The extension does not store API keys on its own server or in an external database.
 • API keys are sent directly to the selected provider when needed for authentication.
 • Hosted providers are limited to their official HTTPS origins. Custom LLM can use HTTP or HTTPS on localhost, 127.0.0.1, private network addresses (RFC 1918), or .local names, plus a custom HTTPS origin the user enters; redirect responses are not followed automatically.
-• Host access is requested once for all sites, but the subtitle script is injected only into supported video sites, and network requests go only to those sites for subtitles and to the translation provider the user selects.
+• Host access is requested once for all sites, but the subtitle script is injected only into supported video sites, and network requests go only to those sites for subtitles, to the translation provider the user selects, and to the Frankfurter API for exchange rates.
+• While country-based unit localization is on for LLM translation, exchange rates are requested from the Frankfurter exchange rate API (api.frankfurter.dev) at most twice a day. The requests carry only a base currency and the list of currencies to look up, with no subtitle text, video information, API keys, or cookies.
