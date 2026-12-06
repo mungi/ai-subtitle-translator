@@ -81,8 +81,13 @@ async function listFiles(dir) {
   return files.sort();
 }
 
+// Dot files and folders are local tool state (editor, OS, or agent folders such as .omc), never extension code.
+function isHiddenPath(relativePath) {
+  return toZipPath(relativePath).split("/").some((segment) => segment.startsWith("."));
+}
+
 async function copyOptimizedExtension(targetDir) {
-  const files = await listFiles(sourceDir);
+  const files = (await listFiles(sourceDir)).filter((file) => !isHiddenPath(relative(sourceDir, file)));
 
   for (const sourcePath of files) {
     const relativePath = relative(sourceDir, sourcePath);
@@ -128,7 +133,8 @@ async function validateRelease(targetDir) {
     .map((file) => toZipPath(relative(targetDir, file)))
     .filter((file) => {
       const firstSegment = file.split("/")[0];
-      return firstSegment === "docs"
+      return isHiddenPath(file)
+        || firstSegment === "docs"
         || firstSegment === "tests"
         || firstSegment === "node_modules"
         || file === "package.json"

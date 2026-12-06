@@ -20,6 +20,13 @@ test("release script publishes the versioned ZIP as a GitHub Release asset", () 
   assert.match(releaseScript, /gh release create "\$tag" "\$zip_path" --title "\$title" --generate-notes/);
 });
 
+test("release packaging leaves out dot files and folders such as local tool state", () => {
+  const packager = readFileSync(new URL("../scripts/release.mjs", import.meta.url), "utf8");
+  assert.match(packager, /function isHiddenPath\(relativePath\) \{\s*return toZipPath\(relativePath\)\.split\("\/"\)\.some\(\(segment\) => segment\.startsWith\("\."\)\);/);
+  assert.match(packager, /\(await listFiles\(sourceDir\)\)\.filter\(\(file\) => !isHiddenPath\(relative\(sourceDir, file\)\)\)/);
+  assert.match(packager, /return isHiddenPath\(file\)\s*\|\| firstSegment === "docs"/);
+});
+
 test("release script uses hand-written notes from release-notes/<tag>.md when they exist", () => {
   assert.match(releaseScript, /notes_file="release-notes\/\$\{tag\}\.md"/);
   assert.match(releaseScript, /gh release create "\$tag" "\$zip_path" --title "\$title" --notes-file "\$notes_file"/);
