@@ -5515,6 +5515,36 @@ test("a Short is its own session, read from its own player", async () => {
   assert.equal(vm.runInNewContext("getYoutubeVideoId()", harness.context), null);
 });
 
+test("a Short whose player is not built yet is waited for quietly instead of loaded on every page change", async () => {
+  const harness = createYoutubeHarness({ settings: { subtitleDisplayMode: "source" } });
+  const warnings = [];
+  harness.context.console = { ...console, warn: (...args) => warnings.push(args.join(" ")) };
+  vm.runInNewContext(readFileSync("extension/content/content-script.js", "utf8"), harness.context);
+  await flushPromises();
+  await flushPromises();
+
+  // Clicking a Short beside a video changes the address before YouTube builds the Shorts player.
+  goToShort(harness, "Lm4q8j1R73c");
+  for (let round = 0; round < 5; round += 1) {
+    harness.intervalCallbacks.at(-1)();
+    await flushPromises();
+    await flushPromises();
+  }
+  assert.deepEqual(warnings.filter((text) => text.includes("Missing YouTube page data")), []);
+  assert.equal(vm.runInNewContext("subtitleState.loading", harness.context), false);
+  assert.equal(harness.sentMessages.some((message) => message.type === "captions.youtube.fetchTranscript"
+    && message.videoId === "Lm4q8j1R73c"), false);
+
+  // Once the player is there, the Short loads as usual.
+  const shorts = mountShortsPlayer(harness);
+  harness.intervalCallbacks.at(-1)();
+  await flushPromises();
+  await flushPromises();
+  const fetches = harness.sentMessages.filter((message) => message.type === "captions.youtube.fetchTranscript");
+  assert.equal(fetches.at(-1).videoId, "Lm4q8j1R73c");
+  assert.ok(shorts.shortsPlayer.querySelector("#ast-subtitle-overlay"));
+});
+
 test("on a Short the button joins the control pill before the menu button and moves back on a watch page", async () => {
   const harness = createYoutubeHarness();
   vm.runInNewContext(readFileSync("extension/content/content-script.js", "utf8"), harness.context);

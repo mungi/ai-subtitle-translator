@@ -5712,7 +5712,10 @@ const platformHandlers = {
       // cannot replace it: YouTube answers that one with empty caption bodies.
       await waitForYoutubeAdToEnd(request.sessionKey);
       const document = await getYoutubePlayerTranscriptDocument(request, true);
-      if (!document) console.warn("[AST] The YouTube player did not return captions for", request.sessionKey);
+      // A load for a video the viewer already left ends without captions; that is not a failure.
+      if (!document && getYoutubeVideoId() === request.sessionKey) {
+        console.warn("[AST] The YouTube player did not return captions for", request.sessionKey);
+      }
       return document;
     },
     async listCaptionTracks() {
@@ -5744,11 +5747,12 @@ const platformHandlers = {
         }))
         .filter(Boolean);
     },
-    async buildTranscriptRequest() {
+    async buildTranscriptRequest({ quietMissingPageData = false } = {}) {
       const videoId = getYoutubeVideoId();
       const video = this.findVideo();
 
       if (!videoId || !video) {
+        if (quietMissingPageData) return null;
         console.warn("[AST] Missing YouTube page data:", {
           videoId: videoId || null,
           hasVideo: Boolean(video),
@@ -6691,6 +6695,10 @@ function watchPlatformChanges(handler) {
       }
       return;
     }
+    // Clicking a Short beside a video changes the address before YouTube builds the Shorts player.
+    // A load started before there is a video fails at once, and its button updates change the page,
+    // which runs this again: a loop that flooded the console until the whole browser froze.
+    if (handler.platform === "youtube" && !handler.findVideo()) return;
 
     subtitleState.loading = true;
     setButtonState(true, true);
