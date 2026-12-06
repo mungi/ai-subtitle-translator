@@ -68,7 +68,7 @@ v0.2.6 (2026-12-07)
 • Localize units by country (LLM translation only): length, weight, temperature, and similar values get the converted value in parentheses, dates and times follow that country's format, and currency is converted at an approximate exchange rate.
 • Choose the subtitle display (Dual, Source, or Translated subtitles) in Settings.
 • New defaults: the translation is shown above the original subtitle, and the original subtitle size is 24.
-• Long subtitles now wrap into lines of even length within 70% of the player width, and Korean wraps at spaces instead of between syllables (a subtitle box already saved wider can be narrowed by dragging its edge).
+• Subtitles longer than the subtitle box now wrap into lines of even length, and Korean wraps at spaces instead of between syllables.
 • Fixed the browser freezing when clicking a Short beside a YouTube video.
 
 v0.2.5 (2026-11-29)

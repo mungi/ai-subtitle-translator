@@ -958,13 +958,14 @@ test("Korean subtitle lines wrap at spaces while other languages keep their own 
   assert.match(sharedRule, /text-wrap:\s*balance/);
 });
 
-test("a subtitle box without a saved width defaults to 70% of the reference player", async () => {
+test("a subtitle box without a saved width defaults to 80% of the reference player", async () => {
   const contentScript = readFileSync("extension/content/content-script.js", "utf8");
   const defaults = readFileSync("extension/shared/defaults.js", "utf8");
-  assert.match(contentScript, /const OVERLAY_DEFAULT_STYLE_WIDTH = 896;/);
+  assert.match(contentScript, /const OVERLAY_DEFAULT_STYLE_WIDTH = 1024;/);
   assert.match(contentScript, /const OVERLAY_REFERENCE_WIDTH_PX = 1280;/);
-  assert.match(defaults, /width: 896,/);
-  assert.doesNotMatch(contentScript, /OVERLAY_MAX_STYLE_WIDTH, 1024\)|scalePx\(1024,/);
+  assert.match(defaults, /width: 1024,/);
+  // Fallbacks for a missing width use the constant rather than repeating the number.
+  assert.doesNotMatch(contentScript, /OVERLAY_MAX_STYLE_WIDTH, \d+\)|scalePx\((?:1024|896),/);
 });
 
 test("Hebrew Udemy transcript translation has RTL direction", async () => {
@@ -2949,15 +2950,15 @@ test("subtitle visual size scales relative to the current player size", async ()
   });
 
   assert.equal(large.overlay.style.fontSize, "45px");
-  // The default box is 70% of the player width at any size.
-  assert.equal(large.overlay.style.maxWidth, "1344px");
+  // The default box is 80% of the player width at any size.
+  assert.equal(large.overlay.style.maxWidth, "1536px");
   assert.equal(large.overlay.style.padding, "12px 21px");
   // The outline scales to 3px: a 2px stroke plus round shadow rings for the rest, so corners do not spike.
   assert.equal(large.overlay.style.webkitTextStroke, "2px #000000");
   assert.match(large.overlay.style.textShadow, /^1\.50px 0\.00px 0 #000000, /);
   assert.equal(large.overlay.style.paintOrder, "stroke fill");
   assert.equal(small.overlay.style.fontSize, "15px");
-  assert.equal(small.overlay.style.maxWidth, "448px");
+  assert.equal(small.overlay.style.maxWidth, "512px");
   assert.equal(small.overlay.style.padding, "4px 7px");
   assert.equal(small.overlay.style.webkitTextStroke, "1px #000000");
   assert.equal(small.overlay.style.paintOrder, "stroke fill");

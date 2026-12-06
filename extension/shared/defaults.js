@@ -607,8 +607,8 @@ export const DEFAULT_SETTINGS = {
     fontFamily: "'GounBatang', serif",
     webFontCss: WEB_FONT_PRESETS.find((preset) => preset.id === "gowun-batang").css,
     customWebFontCss: DEFAULT_CUSTOM_WEB_FONT_CSS,
-    // 70% of the 1280px reference player: a long line wraps before it stretches across the video.
-    width: 896,
+    // 80% of the 1280px reference player; a longer line wraps into lines of even length.
+    width: 1024,
     textColor: "#e2ffad",
     sourceFontSize: 24,
     sourceTextColor: "#f2f2f2",

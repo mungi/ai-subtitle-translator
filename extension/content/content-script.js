@@ -16,8 +16,8 @@ const OVERLAY_MIN_HEIGHT_PX = 42;
 const OVERLAY_RESIZE_HIT_WIDTH_PX = 18;
 const OVERLAY_HORIZONTAL_MARGIN_PX = 12;
 const OVERLAY_MAX_STYLE_WIDTH = 32768;
-// Same as the default subtitleStyle.width: 70% of the reference player width.
-const OVERLAY_DEFAULT_STYLE_WIDTH = 896;
+// Same as the default subtitleStyle.width: 80% of the reference player width.
+const OVERLAY_DEFAULT_STYLE_WIDTH = 1024;
 const OVERLAY_REFERENCE_WIDTH_PX = 1280;
 const OVERLAY_REFERENCE_HEIGHT_PX = 720;
 const UDEMY_FLOATING_TOOLBAR_DELAY_MS = 2500;
