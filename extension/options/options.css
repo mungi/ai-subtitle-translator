@@ -865,6 +865,12 @@ textarea:focus {
   border-radius: 0;
 }
 
+/* Matches the player: Korean subtitles wrap at spaces, not between syllables. */
+.subtitle-style-preview:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
 .subtitle-order-row {
   display: flex;
   flex-wrap: wrap;

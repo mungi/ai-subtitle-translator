@@ -1036,7 +1036,18 @@
 
 .ast-subtitle-line {
   white-space: pre-line;
+  /* A line that wraps splits into lines of even length instead of leaving a short tail. Each
+     language keeps its own break opportunities, so this works for every target language. */
+  text-wrap: balance;
   unicode-bidi: isolate;
+}
+
+/* Korean wraps between any two syllables by default; it reads better broken only at spaces.
+   Japanese and Chinese have no spaces between words, so they keep breaking between characters.
+   A word longer than the whole line still breaks instead of running off the player. */
+.ast-subtitle-line:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .ast-subtitle-word {

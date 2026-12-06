@@ -945,6 +945,28 @@ test("Hebrew dual subtitles isolate source and translation directions even with 
   assert.equal(overlay.textContent, `Hello world\n${text}`);
 });
 
+test("Korean subtitle lines wrap at spaces while other languages keep their own line breaking", () => {
+  const koreanRule = contentCss.match(/\.ast-subtitle-line:lang\(ko\)\s*\{([^}]*)\}/)?.[1] || "";
+  assert.match(koreanRule, /word-break:\s*keep-all/);
+  // A word wider than the line must still break rather than run off the player.
+  assert.match(koreanRule, /overflow-wrap:\s*anywhere/);
+  // Japanese and Chinese have no spaces to break at, so keep-all must not reach them.
+  const sharedRule = contentCss.match(/\.ast-subtitle-line\s*\{([^}]*)\}/)?.[1] || "";
+  assert.doesNotMatch(sharedRule, /keep-all/);
+  assert.equal((contentCss.match(/keep-all/g) || []).length, 1);
+  // Every language splits a wrapped line into even lines instead of leaving a short tail.
+  assert.match(sharedRule, /text-wrap:\s*balance/);
+});
+
+test("a subtitle box without a saved width defaults to 70% of the reference player", async () => {
+  const contentScript = readFileSync("extension/content/content-script.js", "utf8");
+  const defaults = readFileSync("extension/shared/defaults.js", "utf8");
+  assert.match(contentScript, /const OVERLAY_DEFAULT_STYLE_WIDTH = 896;/);
+  assert.match(contentScript, /const OVERLAY_REFERENCE_WIDTH_PX = 1280;/);
+  assert.match(defaults, /width: 896,/);
+  assert.doesNotMatch(contentScript, /OVERLAY_MAX_STYLE_WIDTH, 1024\)|scalePx\(1024,/);
+});
+
 test("Hebrew Udemy transcript translation has RTL direction", async () => {
   const harness = createUdemyHarness({
     settings: { targetLanguage: "he" },
@@ -2927,14 +2949,15 @@ test("subtitle visual size scales relative to the current player size", async ()
   });
 
   assert.equal(large.overlay.style.fontSize, "45px");
-  assert.equal(large.overlay.style.maxWidth, "1536px");
+  // The default box is 70% of the player width at any size.
+  assert.equal(large.overlay.style.maxWidth, "1344px");
   assert.equal(large.overlay.style.padding, "12px 21px");
   // The outline scales to 3px: a 2px stroke plus round shadow rings for the rest, so corners do not spike.
   assert.equal(large.overlay.style.webkitTextStroke, "2px #000000");
   assert.match(large.overlay.style.textShadow, /^1\.50px 0\.00px 0 #000000, /);
   assert.equal(large.overlay.style.paintOrder, "stroke fill");
   assert.equal(small.overlay.style.fontSize, "15px");
-  assert.equal(small.overlay.style.maxWidth, "512px");
+  assert.equal(small.overlay.style.maxWidth, "448px");
   assert.equal(small.overlay.style.padding, "4px 7px");
   assert.equal(small.overlay.style.webkitTextStroke, "1px #000000");
   assert.equal(small.overlay.style.paintOrder, "stroke fill");

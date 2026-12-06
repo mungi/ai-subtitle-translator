@@ -49,7 +49,8 @@ test("default translation style and subtitle appearance match the intended initi
   assert.equal(DEFAULT_SETTINGS.subtitleStyle.fontPreset, "gowun-batang");
   assert.equal(DEFAULT_SETTINGS.subtitleStyle.fontFamily, "'GounBatang', serif");
   assert.match(DEFAULT_SETTINGS.subtitleStyle.webFontCss, /__AST_GOWUN_BATANG_FONT_URL__/);
-  assert.equal(DEFAULT_SETTINGS.subtitleStyle.width, 1024);
+  // 70% of the 1280px reference player, so a long line wraps before it spans the video.
+  assert.equal(DEFAULT_SETTINGS.subtitleStyle.width, 896);
   assert.equal(DEFAULT_SETTINGS.subtitleStyle.textColor, "#e2ffad");
   assert.equal(DEFAULT_SETTINGS.subtitleStyle.sourceFontSize, 24);
   assert.equal(DEFAULT_SETTINGS.subtitleStyle.sourceTextColor, "#f2f2f2");

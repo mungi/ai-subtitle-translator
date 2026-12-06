@@ -16,6 +16,8 @@ const OVERLAY_MIN_HEIGHT_PX = 42;
 const OVERLAY_RESIZE_HIT_WIDTH_PX = 18;
 const OVERLAY_HORIZONTAL_MARGIN_PX = 12;
 const OVERLAY_MAX_STYLE_WIDTH = 32768;
+// Same as the default subtitleStyle.width: 70% of the reference player width.
+const OVERLAY_DEFAULT_STYLE_WIDTH = 896;
 const OVERLAY_REFERENCE_WIDTH_PX = 1280;
 const OVERLAY_REFERENCE_HEIGHT_PX = 720;
 const UDEMY_FLOATING_TOOLBAR_DELAY_MS = 2500;
@@ -3208,7 +3210,7 @@ function applyOverlayStyle(overlay) {
   const style = subtitleState.subtitleStyle || {};
   const x = clampNumber(style.positionX, 0, 100, 50);
   const y = clampNumber(style.positionY, 0, 100, 78);
-  const width = clampNumber(style.width, 160, OVERLAY_MAX_STYLE_WIDTH, 1024);
+  const width = clampNumber(style.width, 160, OVERLAY_MAX_STYLE_WIDTH, OVERLAY_DEFAULT_STYLE_WIDTH);
   const backgroundOpacity = clampNumber(style.backgroundOpacity, 0, 1, 0.8);
   const backgroundColor = getOverlayBackgroundColor(style);
   const scale = getOverlayScale(overlay);
@@ -3327,7 +3329,7 @@ function installOverlayDrag(overlay) {
   const applyResizeWidth = (width) => {
     const scale = getOverlayScale(overlay);
     const minWidth = Math.min(scalePx(160, scale, 56), resizeMaxWidth);
-    resizeCurrentWidth = clampNumber(width, minWidth, resizeMaxWidth, resizeStartWidth || scalePx(1024, scale, 358));
+    resizeCurrentWidth = clampNumber(width, minWidth, resizeMaxWidth, resizeStartWidth || scalePx(OVERLAY_DEFAULT_STYLE_WIDTH, scale, 358));
     overlay.style.width = formatPx(resizeCurrentWidth);
     overlay.style.maxWidth = formatPx(resizeCurrentWidth);
     if (resizeParentRect?.width) {
@@ -3363,7 +3365,7 @@ function installOverlayDrag(overlay) {
     // because its text is short.
     if (!resizeMoved) return;
     const actualWidth = resizeCurrentWidth || measuredWidth;
-    const nextWidth = clampNumber(Math.round(actualWidth / scale), 160, OVERLAY_MAX_STYLE_WIDTH, 1024);
+    const nextWidth = clampNumber(Math.round(actualWidth / scale), 160, OVERLAY_MAX_STYLE_WIDTH, OVERLAY_DEFAULT_STYLE_WIDTH);
     const positionXChanged = Math.abs(resizeCurrentPositionX - resizeStartPositionX) >= 0.1;
     const widthChanged = Math.abs(nextWidth - resizeStartStyleWidth) >= 2;
     if (!widthChanged && !positionXChanged) return;
